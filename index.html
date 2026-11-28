@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cala Mar — Piezas clave para tu verano</title>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..700,0..100,0..1;1,9..144,300..700,0..100,0..1&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -28,7 +30,7 @@
     body {
       background-color: var(--cream);
       color: var(--text);
-      font-family: 'Fraunces', Georgia, serif; font-variation-settings: 'SOFT' 100, 'WONK' 1;
+      font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
       font-size: 17px;
       line-height: 1.6;
     }
@@ -40,12 +42,16 @@
       z-index: 100;
       background: var(--cream);
       border-bottom: 1px solid rgba(78,52,46,0.08);
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
+      display: flex;
       align-items: center;
+      gap: 2rem;
       padding: 0 3rem;
       height: 80px;
     }
+    /* Logo a la izquierda, menú a la derecha */
+    nav .nav-logo-img { order: 0; }
+    nav .nav-links-wrap { order: 1; margin-left: auto; }
+    nav .nav-cart-wrap { order: 2; }
 
     .nav-logo-img {
       display: flex;
@@ -161,7 +167,7 @@
       text-align: center;
       align-items: center;
       justify-content: center;
-      padding: 4.5rem 1.5rem 4rem;
+      padding: 3.5rem 1.5rem 3rem;
       background: var(--cream);
     }
     .hero-logo img {
@@ -171,10 +177,10 @@
     }
     .hero-logo-lead {
       margin-top: 0;
-      max-width: 620px;
+      max-width: 760px;
       font-weight: 400;
-      font-size: clamp(1.35rem, 2.2vw, 1.73rem);
-      line-height: 1.35;
+      font-size: clamp(1.05rem, 1.6vw, 1.3rem);
+      line-height: 1.5;
       color: var(--text);
     }
     .hero-logo-text {
@@ -209,7 +215,7 @@
       font-size: 14px;
       letter-spacing: 0.2em;
       text-transform: uppercase;
-      font-family: 'Fraunces', Georgia, serif; font-variation-settings: 'SOFT' 100, 'WONK' 1;
+      font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
     }
 
     .hero-bg img {
@@ -242,7 +248,7 @@
     }
 
     .hero-title {
-      font-family: 'Fraunces', Georgia, serif; font-variation-settings: 'SOFT' 100, 'WONK' 1;
+      font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
       font-size: clamp(3.24rem, 5vw, 5.94rem);
       line-height: 1.05;
       font-weight: 400;
@@ -349,7 +355,7 @@
     }
 
     .section-title {
-      font-family: 'Fraunces', Georgia, serif; font-variation-settings: 'SOFT' 100, 'WONK' 1;
+      font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
       font-size: clamp(2.16rem, 3.5vw, 3.24rem);
       font-weight: 400;
       color: var(--text);
@@ -599,16 +605,20 @@
     }
 
     .product-name {
-      font-family: 'Fraunces', Georgia, serif; font-variation-settings: 'SOFT' 100, 'WONK' 1;
-      font-size: 23px;
-      line-height: 1.25;
-      font-weight: 500;
+      font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
+      font-size: 17px;
+      line-height: 1.3;
+      font-weight: 600;
       color: var(--text);
-      margin-bottom: 4px;
+      margin-bottom: 2px;
+      /* el nombre entra en una sola línea */
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .product-sub {
-      font-size: 13px;
+      font-size: 14px;
       color: var(--text-muted);
       margin-bottom: 10px;
       letter-spacing: 0.02em;
@@ -704,8 +714,9 @@
       display: flex;
       gap: 0.5rem;
       justify-content: center;
-      padding: 0 2rem 2.5rem;
-      flex-wrap: wrap;
+      padding: 0 1rem 2.5rem;
+      flex-wrap: nowrap;
+      overflow-x: auto;
     }
     .filter-btn {
       background: transparent;
@@ -715,10 +726,12 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
       padding: 7px 18px;
+      white-space: nowrap;
+      flex-shrink: 0;
       cursor: pointer;
       color: var(--text-muted);
       transition: all 0.2s;
-      font-family: 'Fraunces', Georgia, serif; font-variation-settings: 'SOFT' 100, 'WONK' 1;
+      font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
     }
     .filter-btn:hover, .filter-btn.active {
       background: var(--text);
@@ -748,7 +761,7 @@
     }
 
     .banner-title {
-      font-family: 'Fraunces', Georgia, serif; font-variation-settings: 'SOFT' 100, 'WONK' 1;
+      font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
       font-size: 2.59rem;
       font-weight: 600;
       color: var(--brown);
@@ -819,7 +832,7 @@
     }
 
     .why-title {
-      font-family: 'Fraunces', Georgia, serif; font-variation-settings: 'SOFT' 100, 'WONK' 1;
+      font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
       font-size: 18px;
       font-weight: 500;
       color: var(--text);
@@ -859,7 +872,7 @@
     }
 
     .about-title {
-      font-family: 'Fraunces', Georgia, serif; font-variation-settings: 'SOFT' 100, 'WONK' 1;
+      font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
       font-weight: 500;
       font-size: clamp(1.94rem, 3.5vw, 2.81rem);
       color: var(--blue-text);
@@ -879,7 +892,7 @@
     .cart-page.open { display: block; }
     .cart-content { max-width: 680px; margin: 0 auto; padding: 3rem 2rem 5rem; }
     .cart-page-title {
-      font-family: 'Fraunces', Georgia, serif; font-variation-settings: 'SOFT' 100, 'WONK' 1;
+      font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
       font-size: 12px;
       font-weight: 500;
       letter-spacing: 0.16em;
@@ -926,7 +939,7 @@
       cursor: pointer;
       font-size: 15px;
       display: flex; align-items: center; justify-content: center;
-      font-family: 'Fraunces', Georgia, serif; font-variation-settings: 'SOFT' 100, 'WONK' 1;
+      font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
     }
     .cart-item-qty-val { font-size: 15px; min-width: 20px; text-align: center; }
     .cart-item-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 0.6rem; }
@@ -952,7 +965,7 @@
       color: var(--brown);
       border: none;
       padding: 1rem;
-      font-family: 'Fraunces', Georgia, serif; font-variation-settings: 'SOFT' 100, 'WONK' 1;
+      font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
       font-size: 13px;
       font-weight: 600;
       letter-spacing: 0.14em;
@@ -1027,7 +1040,7 @@
     }
     .contact-form input,
     .contact-form textarea {
-      font-family: 'Fraunces', Georgia, serif; font-variation-settings: 'SOFT' 100, 'WONK' 1;
+      font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
       font-size: 15px;
       color: var(--text);
       background: var(--cream-dark);
@@ -1068,7 +1081,7 @@
     }
 
     .quote-text {
-      font-family: 'Fraunces', Georgia, serif; font-variation-settings: 'SOFT' 100, 'WONK' 1;
+      font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
       font-size: clamp(1.62rem, 2.5vw, 2.38rem);
       font-weight: 300;
       color: var(--cream);
@@ -1095,7 +1108,7 @@
     }
 
     .footer-brand-name {
-      font-family: 'Fraunces', Georgia, serif; font-variation-settings: 'SOFT' 100, 'WONK' 1;
+      font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
       font-size: 26px;
       font-weight: 500;
       color: var(--brown);
@@ -1216,7 +1229,7 @@
       cursor: pointer;
       background: none;
       border: none;
-      font-family: 'Fraunces', Georgia, serif; font-variation-settings: 'SOFT' 100, 'WONK' 1;
+      font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
       transition: color 0.2s;
     }
     .detail-back:hover { color: var(--blue-text); }
@@ -1309,7 +1322,7 @@
     }
 
     .detail-name {
-      font-family: 'Fraunces', Georgia, serif; font-variation-settings: 'SOFT' 100, 'WONK' 1;
+      font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
       font-size: clamp(2.16rem, 3vw, 3.24rem);
       font-weight: 500;
       color: var(--text);
@@ -1341,7 +1354,7 @@
       border: 1px solid rgba(78,52,46,0.2);
       background: transparent;
       font-size: 14px;
-      font-family: 'Fraunces', Georgia, serif; font-variation-settings: 'SOFT' 100, 'WONK' 1;
+      font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
       cursor: pointer;
       color: var(--text);
       transition: border-color 0.15s, background 0.15s;
@@ -1372,7 +1385,7 @@
       padding: 16px;
       border: none;
       cursor: pointer;
-      font-family: 'Fraunces', Georgia, serif; font-variation-settings: 'SOFT' 100, 'WONK' 1;
+      font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
       transition: background 0.2s;
     }
     .detail-add-btn:hover { background: var(--brown); color: var(--yellow); }
@@ -1439,7 +1452,7 @@
       font-size: 2.16rem;
     }
     .cart-popup-title {
-      font-family: 'Fraunces', Georgia, serif; font-variation-settings: 'SOFT' 100, 'WONK' 1;
+      font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
       font-size: 18px;
       font-weight: 500;
       color: var(--text);
@@ -1456,7 +1469,7 @@
       color: var(--brown);
       border: none;
       padding: 0.85rem 1rem;
-      font-family: 'Fraunces', Georgia, serif; font-variation-settings: 'SOFT' 100, 'WONK' 1;
+      font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
       font-size: 13px;
       font-weight: 600;
       letter-spacing: 0.12em;
@@ -1470,7 +1483,7 @@
       color: var(--text);
       border: 1px solid rgba(78,52,46,0.2);
       padding: 0.85rem 1rem;
-      font-family: 'Fraunces', Georgia, serif; font-variation-settings: 'SOFT' 100, 'WONK' 1;
+      font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
       font-size: 13px;
       font-weight: 500;
       letter-spacing: 0.12em;
@@ -1506,7 +1519,7 @@
       font-size: 20px;
       cursor: pointer;
       color: var(--text);
-      font-family: 'Fraunces', Georgia, serif; font-variation-settings: 'SOFT' 100, 'WONK' 1;
+      font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
       transition: background 0.15s;
     }
     .qty-btn:hover { background: var(--cream-dark); }
@@ -1541,7 +1554,7 @@
       align-items: center;
       padding: 1rem 0;
       cursor: pointer;
-      font-family: 'Fraunces', Georgia, serif; font-variation-settings: 'SOFT' 100, 'WONK' 1;
+      font-family: 'Open Sans', system-ui, -apple-system, sans-serif;
       font-size: 14px;
       font-weight: 500;
       letter-spacing: 0.06em;
@@ -1814,6 +1827,10 @@
     }
     .portada-dot.active { background: #fff; }
     @media (max-width: 768px) {
+      .product-name { font-size: 13.5px; }
+      .product-sub { font-size: 12.5px; }
+      .filters { gap: 0.35rem; }
+      .filter-btn { padding: 6px 10px; font-size: 12px; letter-spacing: 0.05em; }
       .portada-arrow { display: none; }   /* en celular se desliza con el dedo */
       .portada-dots { bottom: 14px; }
     }
@@ -1844,9 +1861,8 @@
             <div class="nav-dropdown-inner">
               <a href="#productos" onclick="filterCategory('all')">Ver todo</a>
               <a href="#productos" onclick="filterCategory('Gorros')">Gorros</a>
-              <a href="#productos" onclick="filterCategory('Pinzas')">Pinzas</a>
               <a href="#productos" onclick="filterCategory('Pareos')">Pareos</a>
-              <a href="#productos" onclick="filterCategory('Elásticos')">Elásticos</a>
+              <a href="#productos" onclick="filterCategory('Antiviento')">Antiviento</a>
             </div>
           </div>
         </li>
@@ -1888,7 +1904,6 @@
 
   <section class="hero-logo">
     <h1 class="hero-logo-lead">Piezas pensadas para quienes buscan vivir el verano con personalidad y un toque de exclusividad.</h1>
-    <p class="hero-logo-text">Creados en Punta del Este, cada uno de nuestros productos fue pensado por y para personas que viven la playa como estilo de vida. Piezas únicas que no vas a encontrar en otro lado.</p>
   </section>
 
   <!-- FAVORITOS CAROUSEL -->
@@ -1917,9 +1932,8 @@
     <div class="filters">
       <button class="filter-btn active" data-filter="all">Todo</button>
       <button class="filter-btn" data-filter="Gorros">Gorros</button>
-      <button class="filter-btn" data-filter="Pinzas">Pinzas</button>
       <button class="filter-btn" data-filter="Pareos">Pareos</button>
-      <button class="filter-btn" data-filter="Elásticos">Elásticos</button>
+      <button class="filter-btn" data-filter="Antiviento">Antiviento</button>
     </div>
     <div class="products">
       <div class="products-grid">
@@ -1938,31 +1952,6 @@
     <p class="about-text">En cada viaje descubrimos productos nuevos e interesantes. Con el tiempo empezamos a traerlos, mejorarlos y diseñar nuestra propia versión para que sean realmente útiles. Así nace Cala Mar en 2025.</p>
     <p class="about-text">En nuestra tienda vas a encontrar productos de verano y lifestyle que nosotros mismos elegimos, testeamos y diseñamos. Nada que no usaríamos nosotros.</p>
   </section>
-
-  <!-- WHY US -->
-  <div class="why">
-    <div class="why-item">
-      <span class="why-icon">📦</span>
-      <p class="why-title">Envíos a todo Uruguay</p>
-      <p class="why-desc">Despachamos en 24-48hs. Seguí tu pedido en tiempo real.</p>
-    </div>
-    <div class="why-item">
-      <span class="why-icon">✨</span>
-      <p class="why-title">Diseño exclusivo</p>
-      <p class="why-desc">Piezas pensadas con personalidad. No vas a encontrarlas en otro lado.</p>
-    </div>
-    <div class="why-item">
-      <span class="why-icon">🤍</span>
-      <p class="why-title">Hecho con amor</p>
-      <p class="why-desc">Cada pieza es seleccionada con cuidado para tu verano ideal.</p>
-    </div>
-    <div class="why-item">
-      <span class="why-icon">💬</span>
-      <p class="why-title">Atención humana</p>
-      <p class="why-desc">Sin bots ni inteligencia artificial: te respondemos nosotros, personas reales, por Instagram o WhatsApp.</p>
-    </div>
-  </div>
-
 
   <!-- FOOTER -->
   <footer>
@@ -1983,9 +1972,8 @@
       <ul>
         <li><a href="#productos" onclick="filterCategory('all')">Ver todo</a></li>
         <li><a href="#productos" onclick="filterCategory('Gorros')">Gorros</a></li>
-        <li><a href="#productos" onclick="filterCategory('Pinzas')">Pinzas</a></li>
         <li><a href="#productos" onclick="filterCategory('Pareos')">Pareos</a></li>
-        <li><a href="#productos" onclick="filterCategory('Elásticos')">Elásticos</a></li>
+        <li><a href="#productos" onclick="filterCategory('Antiviento')">Antiviento</a></li>
       </ul>
     </div>
     <div class="footer-col">
@@ -2025,9 +2013,8 @@
             <div class="nav-dropdown-inner">
               <a href="#productos" onclick="leaveOverlay(); filterCategory('all')">Ver todo</a>
               <a href="#productos" onclick="leaveOverlay(); filterCategory('Gorros')">Gorros</a>
-              <a href="#productos" onclick="leaveOverlay(); filterCategory('Pinzas')">Pinzas</a>
               <a href="#productos" onclick="leaveOverlay(); filterCategory('Pareos')">Pareos</a>
-              <a href="#productos" onclick="leaveOverlay(); filterCategory('Elásticos')">Elásticos</a>
+              <a href="#productos" onclick="leaveOverlay(); filterCategory('Antiviento')">Antiviento</a>
             </div>
           </div>
         </li>
@@ -2064,7 +2051,7 @@
       </div>
       <div class="detail-info">
         <div>
-          <p class="detail-eyebrow" id="detailSub"></p>
+          <p class="detail-eyebrow" id="detailSub" hidden></p>
           <h1 class="detail-name" id="detailName"></h1>
         </div>
         <p class="detail-desc" id="detailDesc"></p>
@@ -2160,9 +2147,8 @@
         <ul>
           <li><a href="#" onclick="leaveOverlay(); filterCategory('all')">Ver todo</a></li>
           <li><a href="#" onclick="leaveOverlay(); filterCategory('Gorros')">Gorros</a></li>
-          <li><a href="#" onclick="leaveOverlay(); filterCategory('Pinzas')">Pinzas</a></li>
           <li><a href="#" onclick="leaveOverlay(); filterCategory('Pareos')">Pareos</a></li>
-          <li><a href="#" onclick="leaveOverlay(); filterCategory('Elásticos')">Elásticos</a></li>
+          <li><a href="#" onclick="leaveOverlay(); filterCategory('Antiviento')">Antiviento</a></li>
         </ul>
       </div>
       <div class="footer-col">
@@ -2187,15 +2173,15 @@
   <div id="catalogo" hidden>
 
         <div class="product-card" onclick="openModal(this)" data-fav="2"
-          data-emoji="🐚" data-id="pinza" data-singular="Pinza" data-name="Pinza antiviento" data-sub="Pinzas"
+          data-emoji="🐚" data-id="pinza" data-singular="Pinza" data-name="Pinza antiviento" data-sub="Antiviento"
           data-desc="Dos pinzas antiviento para reposera. Elegí tu modelo."
           data-price="$420" data-badge="" data-badge-class=""
           data-sizes="Caracol|Concha" data-size-label="Modelo" data-variant-starts="0|5"
           data-variant-descs="Descripción de Caracol: acá va el texto propio de este modelo (estampado, colores, materiales y detalles).|Descripción de Concha: acá va el texto propio de este modelo (estampado, colores, materiales y detalles).">
           <div class="product-img-wrap">
             <div class="product-media-carousel">
-              <img class="product-media-slide" src="caracol-4.webp" alt="Pinzas antiviento con forma de caracol y concha sobre la arena">
               <img class="product-media-slide" src="caracol-5.webp" alt="Dos pinzas Caracol sosteniendo un pareo en la playa">
+              <img class="product-media-slide" src="caracol-4.webp" alt="Pinzas antiviento con forma de caracol y concha sobre la arena">
               <img class="product-media-slide" src="caracol-1.jpg" alt="Pinza antiviento Caracol">
               <img class="product-media-slide" src="caracol-2.jpg" alt="Pinza antiviento Caracol">
               <img class="product-media-slide" src="caracol-3.jpg" alt="Pinza antiviento Caracol">
@@ -2217,7 +2203,7 @@
         </div>
 
         <div class="product-card" onclick="openModal(this)" data-fav="3"
-          data-emoji="🎀" data-id="elasticos" data-singular="Elástico" data-name="Elásticos Antiviento" data-sub="Elásticos"
+          data-emoji="🎀" data-id="elasticos" data-singular="Elástico" data-name="Elástico antiviento" data-sub="Antiviento"
           data-desc="Elástico de 40cm de largo (diámetro 80cm) y 4 cm de ancho. Sostiene pareo o toalla en reposera convencional de playa."
           data-price="$290" data-badge="" data-badge-class=""
           data-sizes="La Mansa|El Chorro|La Brava" data-size-label="Modelo" data-variant-starts="0|5|9"
@@ -2256,9 +2242,9 @@
           data-emoji="👒" data-id="gorro" data-singular="Gorro" data-name="Gorro surf" data-sub="Gorros"
           data-sizes="Gorro 1|Gorro 2" data-size-label="Modelo" data-variant-starts="0|7"
           data-variant-descs="Descripción de Gorro 1: acá va el texto propio de este modelo (estampado, colores, materiales y detalles).|Descripción de Gorro 2: acá va el texto propio de este modelo (estampado, colores, materiales y detalles)."
-          data-options="Con casco|Sin casco" data-option-label="Casco" data-option-prices="$2490|$1990"
+          data-options="Con casco|Sin casco" data-option-label="Casco" data-option-prices="$2.490|$1.990"
           data-desc="Gorro diseñado para usar dentro y fuera del agua: cómodo en el día a día y firme en el mar. El enganche de neopreno al cuello lo mantiene en su lugar aun con olas y revolcones, y la visera rígida no te tapa la vista después de hacer patitos. Viene con un casco de plástico que se coloca por dentro del gorro y te protege de los golpes, ideal para surf, kitesurf, windsurf o cualquier deporte acuático. Lo podés usar y encargar con o sin casco."
-          data-price="$2490" data-badge="" data-badge-class=""
+          data-price="$2.490" data-badge="" data-badge-class=""
           data-detail="Para usar dentro y fuera del agua||Enganche al cuello de neopreno: cómodo y resistente a olas y revolcones||Visera rígida que no te tapa la vista después de hacer patitos||Casco de plástico que se coloca dentro del gorro y protege de los golpes||Ideal para surf, kitesurf, windsurf y otros deportes acuáticos">
           <div class="product-img-wrap">
             <div class="product-media-carousel">
@@ -2289,28 +2275,31 @@
         </div>
 
         <div class="product-card" onclick="openModal(this)" data-fav="5"
-          data-emoji="🌺" data-id="pareos" data-singular="Pareo" data-name="Pareos Toalla" data-sub="Pareos"
+          data-emoji="🌺" data-id="pareos" data-singular="Pareo" data-name="Pareo pollera con toalla" data-sub="Pareos"
           data-desc="Pareo pollera con interior de toalla, perfecto para una tarde de paseo o para un día de playa."
-          data-price="Consultar" data-badge="" data-badge-class=""
-          data-sizes="Lanzarote|Tenerife|Palma|Flower" data-size-label="Modelo" data-variant-starts="0|2|7|11"
+          data-price="$1.690" data-badge="" data-badge-class=""
+          data-sizes="Lanzarote|Tenerife|Palma|Flower" data-size-label="Modelo" data-variant-starts="0|3|8|13"
           data-variant-descs="Descripción de Lanzarote: acá va el texto propio de este modelo (estampado, colores, materiales y detalles).|Descripción de Tenerife: acá va el texto propio de este modelo (estampado, colores, materiales y detalles).|Descripción de Palma: acá va el texto propio de este modelo (estampado, colores, materiales y detalles).|Descripción de Flower: acá va el texto propio de este modelo (estampado, colores, materiales y detalles).">
           <div class="product-img-wrap">
             <div class="product-media-carousel">
               <img class="product-media-slide" src="pareo-rayas.webp" alt="Pareo Lanzarote a rayas marrones y mostaza atado a la cintura">
               <img class="product-media-slide" src="pareo-rayas-2.webp" alt="Detalle del lazo del pareo Lanzarote con borde floral azul">
-              <img class="product-media-slide" src="pareo-tenerife-1.webp" alt="Pareo Tenerife con estampado tropical y lazo a lunares">
+              <img class="product-media-slide" src="pareo-tenerife-5.webp" alt="Interior de toalla del pareo">
               <img class="product-media-slide" src="pareo-tenerife-2.webp" alt="Pareo Tenerife de perfil con canasto en la playa">
+              <img class="product-media-slide" src="pareo-tenerife-1.webp" alt="Pareo Tenerife con estampado tropical y lazo a lunares">
               <img class="product-media-slide" src="pareo-tenerife-3.webp" alt="Pareo Tenerife usado con camisa amarilla">
               <img class="product-media-slide" src="pareo-tenerife-4.webp" alt="Pareo Tenerife, look completo frente a una puerta azul">
-              <img class="product-media-slide" src="pareo-tenerife-5.webp" alt="Interior de toalla del pareo Tenerife">
+              <img class="product-media-slide" src="pareo-tenerife-5.webp" alt="Interior de toalla del pareo">
               <img class="product-media-slide" src="pareo-palma-1.webp" alt="Pareo Palma con estampado de hojas y lazo vichy">
               <img class="product-media-slide" src="pareo-palma-2.webp" alt="Pareo Palma, detalle del estampado sentada">
               <img class="product-media-slide" src="pareo-palma-3.webp" alt="Pareo Palma con camisa blanca y canasto">
               <img class="product-media-slide" src="pareo-palma-4.webp" alt="Pareo Palma, look completo frente a una puerta azul">
+              <img class="product-media-slide" src="pareo-tenerife-5.webp" alt="Interior de toalla del pareo">
               <img class="product-media-slide" src="pareo-flower-1.webp" alt="Pareo Flower en una reposera de playa">
               <img class="product-media-slide" src="pareo-flower-2.webp" alt="Pareo Flower, look completo sobre las rocas">
               <img class="product-media-slide" src="pareo-flower-3.webp" alt="Pareo Flower, detalle del lazo vichy rojo">
               <img class="product-media-slide" src="pareo-flower-4.webp" alt="Pareo Flower de frente con estampado floral">
+              <img class="product-media-slide" src="pareo-tenerife-5.webp" alt="Interior de toalla del pareo">
             </div>
           </div>
           <div class="product-info">
@@ -2327,6 +2316,15 @@
     // Numero de WhatsApp para consultas (formato internacional, sin + ni espacios)
     const WHATSAPP_NUMBER = '598098000000';
 
+    // Precios: "$2.490" -> 2490, y 2490 -> "$2.490" (punto de miles)
+    function parsePrice(text) {
+      const m = String(text).match(/[\d.,]+/);
+      return m ? parseFloat(m[0].replace(/[.,]/g, '')) : 0;
+    }
+    function formatPrice(n, prefix = '$') {
+      return prefix + String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    }
+
     // data-variant-starts="0|3|" → [0, 3, null]: foto donde empieza cada modelo (vacío = modelo sin foto propia)
     function parseVariantStarts(str) {
       return str ? str.split('|').map(v => v.trim() === '' ? null : Number(v)) : null;
@@ -2338,71 +2336,68 @@
     }
 
     // "Los favoritos": copia de las tarjetas de la tienda marcadas con data-fav="n" (n = orden)
-    function buildFavoritos() {
-      const track = document.getElementById('carouselTrack');
-      if (!track || track.querySelector('.product-card')) return;
-      const cards = Array.from(document.querySelectorAll('#catalogo .product-card[data-fav]'))
-        .sort((a, b) => Number(a.dataset.fav) - Number(b.dataset.fav));
-      track.innerHTML = cards.map(c => c.outerHTML).join('');
-    }
-    buildFavoritos();
-
-    // Tienda: una tarjeta por cada variante (modelo) de cada producto, ordenadas por categoría.
-    // Los productos sin modelos (o con talles) se muestran como una sola tarjeta.
-    const CATEGORY_ORDER = ['Gorros', 'Pinzas', 'Pareos', 'Elásticos'];
-    function buildTienda() {
-      const grid = document.querySelector('#productos .products-grid');
-      if (!grid || grid.querySelector('.product-card')) return;
-      const templates = Array.from(document.querySelectorAll('#catalogo .product-card'));
-      const rank = c => { const i = CATEGORY_ORDER.indexOf(c.dataset.sub); return i === -1 ? 99 : i; };
-      templates.sort((a, b) => rank(a) - rank(b));
-      const esc = v => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-      let html = '';
-      templates.forEach(t => {
-        if (!hasModelVariants(t) || !t.dataset.id) { html += t.outerHTML; return; }
-        const d = t.dataset;
-        const names = d.sizes.split('|');
-        const starts = parseVariantStarts(d.variantStarts) || [];
-        const slides = Array.from(t.querySelectorAll('.product-media-slide'));
-        const optionPrices = d.optionPrices ? d.optionPrices.split('|') : null;
-        const price = optionPrices ? optionPrices[0] : d.price;
-        const keep = ['sub', 'name', 'sizes', 'sizeLabel', 'options', 'optionLabel', 'optionPrices', 'variantDescs', 'price', 'emoji'];
-        names.forEach((variant, i) => {
-          // Fotos de esta variante: desde su inicio hasta el inicio de la siguiente que tenga fotos
-          let media = [];
-          if (starts[i] != null) {
-            const next = starts.slice(i + 1).find(v => v != null);
-            media = slides.slice(starts[i], next != null ? next : slides.length);
-          }
-          const attrs = keep.filter(k => d[k] != null)
-            .map(k => `data-${k.replace(/[A-Z]/g, m => '-' + m.toLowerCase())}="${esc(d[k])}"`).join(' ');
-          const mediaHTML = media.length
-            ? `<div class="product-media-carousel">${media.map(m => m.outerHTML).join('')}</div>`
-            : `<div class="product-emoji-fallback">${d.emoji || ''}</div>`;
-          html += `
-        <div class="product-card" onclick="openModal(this)" data-variant-of="${d.id}" data-selected-variant="${i}" ${attrs}>
-          <div class="product-img-wrap">${mediaHTML}</div>
+    // Tarjeta de un modelo (favoritos y tienda): solo la primera foto, el nombre del producto,
+    // el modelo abajo en chico, el precio y el botón "¡Lo quiero!".
+    const escAttr = v => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+    function variantCardHTML(t, i, opcion, texto) {
+      const d = t.dataset;
+      const names = d.sizes.split('|');
+      const starts = parseVariantStarts(d.variantStarts) || [];
+      const slides = Array.from(t.querySelectorAll('.product-media-slide'));
+      const first = starts[i] != null ? slides[starts[i]] : null;
+      const optionPrices = d.optionPrices ? d.optionPrices.split('|') : null;
+      let price = d.price;
+      if (optionPrices && opcion != null) price = optionPrices[opcion];
+      else if (optionPrices) price = optionPrices.slice().sort((a, b) => parsePrice(a) - parsePrice(b)).join(' / ');
+      const keep = ['sub', 'name', 'sizes', 'sizeLabel', 'options', 'optionLabel', 'optionPrices', 'variantDescs', 'price', 'emoji'];
+      const attrs = keep.filter(k => d[k] != null)
+        .map(k => `data-${k.replace(/[A-Z]/g, m => '-' + m.toLowerCase())}="${escAttr(d[k])}"`).join(' ');
+      const optAttr = opcion != null ? ` data-selected-option="${opcion}"` : '';
+      const media = first
+        ? `<div class="product-media-carousel">${first.outerHTML}</div>`
+        : `<div class="product-emoji-fallback">${d.emoji || ''}</div>`;
+      return `
+        <div class="product-card" onclick="openModal(this)" data-variant-of="${d.id}" data-selected-variant="${i}"${optAttr} ${attrs}>
+          <div class="product-img-wrap">${media}</div>
           <div class="product-info">
-            <p class="product-name">${variantTitle(d.singular, variant)}</p>
-            <p class="product-sub">${d.name}</p>
+            <p class="product-name">${d.name}</p>
+            <p class="product-sub">${texto || names[i]}</p>
             <div class="product-footer">
               <span class="product-price">${price}</span>
             </div>
           </div>
         </div>`;
-        });
+    }
+    const catalogo = id => document.querySelector(`#catalogo .product-card[data-id="${id}"]`);
+
+    // "Los favoritos": qué modelos mostrar y en qué orden (el gorro va como dos productos: con y sin casco)
+    const FAVORITOS = [
+      { id: 'gorro', modelo: 0, opcion: 0, texto: 'Con casco' },
+      { id: 'gorro', modelo: 0, opcion: 1, texto: 'Sin casco' },
+      { id: 'pareos', modelo: 0 },
+      { id: 'elasticos', modelo: 0 },
+      { id: 'pinza', modelo: 0 },
+    ];
+    function buildFavoritos() {
+      const track = document.getElementById('carouselTrack');
+      if (!track || track.querySelector('.product-card')) return;
+      track.innerHTML = FAVORITOS.filter(f => catalogo(f.id))
+        .map(f => variantCardHTML(catalogo(f.id), f.modelo, f.opcion, f.texto)).join('');
+    }
+    buildFavoritos();
+
+    // Tienda: una tarjeta por cada modelo, en este orden de productos
+    const PRODUCT_ORDER = ['gorro', 'pareos', 'elasticos', 'pinza'];
+    function buildTienda() {
+      const grid = document.querySelector('#productos .products-grid');
+      if (!grid || grid.querySelector('.product-card')) return;
+      let html = '';
+      PRODUCT_ORDER.map(catalogo).filter(Boolean).forEach(t => {
+        t.dataset.sizes.split('|').forEach((_, i) => { html += variantCardHTML(t, i); });
       });
       grid.insertAdjacentHTML('beforeend', html);
     }
     buildTienda();
-
-    // Título de la tarjeta de una variante: Pinza "Concha", Pareo "Lanzarote"...
-    // Si el modelo ya empieza con la categoría (ej: "Gorro 1"), se deja tal cual.
-    function variantTitle(singular, variant) {
-      if (!singular) return variant;
-      if (variant.toLowerCase().startsWith(singular.toLowerCase() + ' ')) return variant;
-      return `${singular} "${variant}"`;
-    }
 
     // Tarjetas visibles (favoritos y tienda); las del catálogo son solo plantillas
     function shownCards() {
@@ -2480,7 +2475,7 @@
         name: d.name,
         size: sizes[Number(d.selectedVariant || 0)] || '',
         sizeLabel: d.sizeLabel || 'Talle',
-        option: options[Number(d.selectedOption || 0)] || '',
+        option: d.selectedOption != null ? (options[Number(d.selectedOption)] || '') : '',
         qty: 1,
         intro: '¡Hola! Lo quiero:'
       });
@@ -2527,8 +2522,6 @@
         wrap.insertAdjacentElement('afterend', row);
       });
     }
-    buildCardThumbs();
-    buildVariantChips();
     buildWantButtons();
 
     // Product media carousel
@@ -2644,7 +2637,7 @@
       let html = '';
       visible.forEach((item, i) => {
         const realIndex = cartItems.indexOf(item);
-        const subtotal = item.unitPrice > 0 ? item.pricePrefix + (item.unitPrice * item.qty).toLocaleString('es') : '';
+        const subtotal = item.unitPrice > 0 ? formatPrice(item.unitPrice * item.qty, item.pricePrefix) : '';
         html += `
           <div class="cart-item">
             <div>
@@ -2664,7 +2657,7 @@
       });
       const totalAmt = visible.reduce((s, i) => s + i.unitPrice * i.qty, 0);
       const prefix = visible.find(i => i.unitPrice > 0)?.pricePrefix || '$';
-      html += `<div class="cart-total-row"><span>Total</span><span>${prefix}${totalAmt.toLocaleString('es')}</span></div>`;
+      html += `<div class="cart-total-row"><span>Total</span><span>${formatPrice(totalAmt, prefix)}</span></div>`;
       html += `<button class="cart-checkout-btn">FINALIZAR COMPRA</button>`;
       list.innerHTML = html;
     }
@@ -2706,7 +2699,7 @@
     function updateDetailPriceDisplay() {
       const el = document.getElementById('detailPrice');
       if (currentUnitPrice > 0) {
-        el.textContent = currentPricePrefix + (currentUnitPrice * qty).toLocaleString('es');
+        el.textContent = formatPrice(currentUnitPrice * qty, currentPricePrefix);
       } else {
         el.textContent = currentPriceText === 'Consultar' ? 'Precio a consultar' : currentPriceText;
       }
@@ -2740,7 +2733,16 @@
       btn.classList.add('active');
       const idx = btns.indexOf(btn);
       setDetailVariantDesc(idx);
+      updateDetailTitle();
       if (currentVariantStarts) renderDetailMedia(idx);
+    }
+
+    // Título del detalle: nombre del producto y, si tiene modelos, " - Modelo"
+    let currentDetailBaseName = '';
+    function updateDetailTitle() {
+      const active = document.querySelector('#detailSizeBtns .size-btn.active');
+      const model = active && currentSizeLabel !== 'Talle' ? active.textContent.trim() : '';
+      document.getElementById('detailName').textContent = model ? `${currentDetailBaseName} - ${model}` : currentDetailBaseName;
     }
 
     // Fotos del detalle. Con modelos (data-variant-starts) se muestran solo las fotos del modelo elegido;
@@ -2816,7 +2818,7 @@
       const size = document.querySelector('#detailSizeBtns .size-btn.active');
       const option = document.querySelector('#detailOptionBtns .size-btn.active');
       return {
-        name: document.getElementById('detailName').textContent,
+        name: currentDetailBaseName,
         sub: document.getElementById('detailSub').textContent,
         size: size ? size.textContent.trim() : '',
         option: option ? option.textContent.trim() : ''
@@ -2859,6 +2861,7 @@
       const d = card.dataset;
       // Populate text
       document.getElementById('detailSub').textContent = d.sub;
+      currentDetailBaseName = d.name;
       document.getElementById('detailName').textContent = d.name;
       document.getElementById('detailDesc').textContent = d.desc;
 
@@ -2877,6 +2880,7 @@
         currentVariantStarts = parseVariantStarts(d.variantStarts);
         currentVariantDescs = d.variantDescs ? d.variantDescs.split('|') : null;
         setDetailVariantDesc(selected);
+        updateDetailTitle();
       } else {
         currentVariantDescs = null;
         setDetailVariantDesc(0);
