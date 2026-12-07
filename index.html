@@ -435,8 +435,8 @@
     }
     @media (hover: hover) and (pointer: fine) {
       /* Sin efecto en la tarjeta ni en la foto mientras el mouse está sobre "¡Lo quiero!" */
-      .product-card:hover:not(:has(.btn-want:hover)) { transform: translateY(-4px); }
-      .product-card:hover:not(:has(.btn-want:hover)) .product-img-wrap::after { opacity: 1; }
+      .product-card:hover:not(:has(.btn-want:hover, .btn-details:hover)) { transform: translateY(-4px); }
+      .product-card:hover:not(:has(.btn-want:hover, .btn-details:hover)) .product-img-wrap::after { opacity: 1; }
     }
 
     /* PRODUCT THUMBNAILS */
@@ -532,6 +532,31 @@
       transition: background 0.2s, color 0.2s;
     }
     .btn-want:hover { background: var(--yellow); color: var(--brown); }
+    button.btn-want { border: none; cursor: pointer; font-family: inherit; }
+
+    /* Botones de las tarjetas del inicio */
+    .card-actions {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .card-actions .btn-want { margin-top: 0; }
+    .btn-details {
+      width: 100%;
+      padding: 10px 14px;
+      background: transparent;
+      border: 1px solid var(--brown);
+      color: var(--brown);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .btn-details:hover { background: var(--brown); color: var(--cream); }
 
     /* PRODUCT MEDIA CAROUSEL */
     .product-img-wrap {
@@ -2572,9 +2597,37 @@
         if (card.querySelector('.btn-want') || card.classList.contains('coming-soon')) return;
         const info = card.querySelector('.product-info');
         if (!info) return;
+        // En el inicio (favoritos): "Ver detalles del producto" + "Agregar al carrito"
+        if (card.closest('#carouselTrack')) {
+          info.insertAdjacentHTML('beforeend', `
+            <div class="card-actions">
+              <button class="btn-details" onclick="event.stopPropagation(); openModal(this.closest('.product-card'))">Ver detalles</button>
+              <button class="btn-want btn-cart" onclick="addCardToCart(event, this)">${CART_ICON}<span>Agregar al carrito</span></button>
+            </div>`);
+          return;
+        }
         info.insertAdjacentHTML('beforeend',
           `<a class="btn-want" href="#" target="_blank" rel="noopener" onclick="wantProduct(event,this)">${WA_ICON}<span>¡Lo quiero!</span></a>`);
       });
+    }
+
+    // Agregar al carrito directo desde una tarjeta (con el modelo de esa tarjeta)
+    const CART_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>';
+    function addCardToCart(e, btn) {
+      e.stopPropagation();
+      const d = btn.closest('.product-card').dataset;
+      const sizes = d.sizes ? d.sizes.split('|') : [];
+      const options = d.options ? d.options.split('|') : [];
+      const optionPrices = d.optionPrices ? d.optionPrices.split('|') : null;
+      const model = sizes[Number(d.selectedVariant || 0)] || '';
+      const option = d.selectedOption != null ? (options[Number(d.selectedOption)] || '') : (options[0] || '');
+      const optIdx = d.selectedOption != null ? Number(d.selectedOption) : 0;
+      const priceText = optionPrices ? optionPrices[optIdx] : d.price;
+      let name = d.name, size = '';
+      if (model && (d.sizeLabel || 'Talle') !== 'Talle') name += ' – ' + model; else size = model;
+      if (option) name += ' (' + option + ')';
+      addToCart(name, d.sub || '', '$', parsePrice(priceText), 1, size);
+      document.getElementById('cartPopupOverlay').classList.add('open');
     }
 
     function wantProduct(e, btn) {
