@@ -703,6 +703,8 @@
     .nav-cart {
       position: relative;
     }
+    body:not(.has-cart) .nav-cart { display: none !important; }
+    .nav-cart-wrap .nav-cart { margin-right: 0.25rem; }
     .cart-count {
       display: none;
       position: absolute;
@@ -1008,7 +1010,11 @@
       font-weight: 600;
     }
     .cart-checkout-btn {
-      display: block;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
       width: 100%;
       background: var(--yellow);
       color: var(--brown);
@@ -1958,6 +1964,10 @@
     </div>
     <a class="nav-logo-img" href="#" onclick="goHome(); return false;"><img src="logo-calamar-header.png" alt="Cala Mar" class="nav-logo-img-tag"/></a>
     <div class="nav-cart-wrap">
+      <a class="nav-cart" href="#" onclick="event.preventDefault(); openCart()" aria-label="Ver carrito">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        <span class="cart-count">0</span>
+      </a>
       <button class="mobile-menu-btn" onclick="toggleMobileMenu(this)" aria-label="Abrir menú">
         <span></span><span></span><span></span>
       </button>
@@ -2034,9 +2044,10 @@
     <p class="about-eyebrow">Quienes somos</p>
     <h2 class="about-title">Nosotros</h2>
     <img class="about-photo" src="nosotros.jpg" alt="Julieta y Rodrigo en la playa">
-    <p class="about-text">Somos Julieta y Rodrigo, una pareja que vive en Punta del Este y que tiene el verano y la playa como estilo de vida. El surf, largas jornadas de playa y los viajes a destinos costeros son parte de nuestro día a día.</p>
-    <p class="about-text">En cada viaje descubrimos productos nuevos e interesantes. Con el tiempo empezamos a traerlos, mejorarlos y diseñar nuestra propia versión para que sean realmente útiles. Así nace Cala Mar en 2025.</p>
-    <p class="about-text">En nuestra tienda vas a encontrar productos de verano y lifestyle que nosotros mismos elegimos, testeamos y diseñamos. Nada que no usaríamos nosotros.</p>
+    <p class="about-text">Somos Julieta y Rodrigo, una pareja de Punta del Este para quien el verano no es una temporada: es un estilo de vida. El surf, las jornadas eternas de playa y los viajes a destinos costeros son parte de nuestro día a día.</p>
+    <p class="about-text">Ahí nacieron nuestras primeras ideas, viendo cómo vive la gente el mar y la playa en otros lugares. Mezclando lo que nosotros fuimos incorporando en nuestras idas a la playa, las novedades de otras culturas y las necesidades de la cultura de playa uruguaya, creamos nuestras propias versiones. Así nació Cala Mar.</p>
+    <p class="about-text">A la hora de producir, elegimos cada proveedor con la misma exigencia con la que elegimos lo que usamos nosotros: materiales que aguanten sal, sol y arena, y un diseño que funcione de verdad en la playa. Cada producto pasa por nuestras manos, lo probamos nosotros mismos antes de que llegue a las tuyas.</p>
+    <p class="about-text">En nuestra tienda vas a encontrar productos de verano y lifestyle que diseñamos, elegimos y testeamos nosotros. Nada que no usaríamos nosotros mismos.</p>
   </section>
 
   <!-- FOOTER -->
@@ -2111,6 +2122,10 @@
     </div>
     <a class="nav-logo-img" href="#" onclick="goHome(); return false;"><img src="logo-calamar-header.png" alt="Cala Mar" class="nav-logo-img-tag"/></a>
     <div class="nav-cart-wrap">
+      <a class="nav-cart" href="#" onclick="event.preventDefault(); leaveOverlay(); openCart()" aria-label="Ver carrito">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        <span class="cart-count">0</span>
+      </a>
       <button class="mobile-menu-btn" onclick="toggleMobileMenu(this)" aria-label="Abrir menú">
         <span></span><span></span><span></span>
       </button>
@@ -2119,9 +2134,10 @@
     <section class="about-section">
       <h2 class="about-title">Nosotros</h2>
       <img class="about-photo" src="nosotros.jpg" alt="Julieta y Rodrigo en la playa">
-      <p class="about-text">Somos Julieta y Rodrigo, una pareja que vive en Punta del Este y que tiene el verano y la playa como estilo de vida. El surf, largas jornadas de playa y los viajes a destinos costeros son parte de nuestro día a día.</p>
-      <p class="about-text">En cada viaje descubrimos productos nuevos e interesantes. Con el tiempo empezamos a traerlos, mejorarlos y diseñar nuestra propia versión para que sean realmente útiles. Así nace Cala Mar en 2025.</p>
-      <p class="about-text">En nuestra tienda vas a encontrar productos de verano y lifestyle que nosotros mismos elegimos, testeamos y diseñamos. Nada que no usaríamos nosotros.</p>
+      <p class="about-text">Somos Julieta y Rodrigo, una pareja de Punta del Este para quien el verano no es una temporada: es un estilo de vida. El surf, las jornadas eternas de playa y los viajes a destinos costeros son parte de nuestro día a día.</p>
+      <p class="about-text">Ahí nacieron nuestras primeras ideas, viendo cómo vive la gente el mar y la playa en otros lugares. Mezclando lo que nosotros fuimos incorporando en nuestras idas a la playa, las novedades de otras culturas y las necesidades de la cultura de playa uruguaya, creamos nuestras propias versiones. Así nació Cala Mar.</p>
+      <p class="about-text">A la hora de producir, elegimos cada proveedor con la misma exigencia con la que elegimos lo que usamos nosotros: materiales que aguanten sal, sol y arena, y un diseño que funcione de verdad en la playa. Cada producto pasa por nuestras manos, lo probamos nosotros mismos antes de que llegue a las tuyas.</p>
+      <p class="about-text">En nuestra tienda vas a encontrar productos de verano y lifestyle que diseñamos, elegimos y testeamos nosotros. Nada que no usaríamos nosotros mismos.</p>
     </section>
   </div>
 
@@ -2131,6 +2147,10 @@
       <button class="detail-back" onclick="goBackOverlay()">
         ← Volver a la tienda
       </button>
+      <a class="nav-cart" href="#" onclick="event.preventDefault(); openCart()" aria-label="Ver carrito">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        <span class="cart-count">0</span>
+      </a>
     </div>
     <div class="detail-body">
       <div class="detail-media" id="detailMedia">
@@ -2365,7 +2385,7 @@
         <div class="product-card" onclick="openModal(this)" data-fav="5"
           data-emoji="🌺" data-id="pareos" data-singular="Pareo" data-name="Pareo pollera con toalla" data-sub="Pareos"
           data-desc="Pareo pollera con interior de toalla, perfecto para una tarde de paseo o para un día de playa."
-          data-price="$1.690" data-badge="" data-badge-class=""
+          data-price="$1.490" data-badge="" data-badge-class=""
           data-sizes="Lanzarote|Tenerife|Palma|Flower" data-size-label="Modelo" data-variant-starts="0|3|8|13"
           data-variant-descs="Rayas verticales en marrón, mostaza y crema, con lazo y terminación de estampado floral azul. Un diseño con aire retro que combina con trajes de baño lisos.|Estampado vintage tropical con barcos, palmeras y la frase &quot;Make memories at sunset&quot;, con lazo marrón a lunares blancos. El más colorido de la colección.|Estampado de hojas y figuras geométricas en negro, marrón y crema, con lazo vichy blanco y negro. Un diseño sobrio y elegante para usar en la playa o de paseo.|Estampado floral en tonos bordó y rosa con hojas verdes, y lazo vichy rojo. Romántico y fresco, ideal para una tarde de sol.">
           <div class="product-img-wrap">
@@ -2691,6 +2711,8 @@
         badge.textContent = total;
         badge.classList.toggle('visible', total > 0);
       });
+      // El carrito del header solo aparece cuando hay productos
+      document.body.classList.toggle('has-cart', total > 0);
     }
 
     function updateCart() {
@@ -2716,6 +2738,20 @@
       cartItems[index].qty = Math.max(1, cartItems[index].qty + delta);
       updateCartBadge();
       renderCart();
+    }
+
+    // Mensaje de WhatsApp con el pedido del carrito
+    function buildOrderWhatsAppUrl() {
+      const items = cartItems.filter(i => i.name !== '__misc__');
+      const lines = items.map(i => {
+        let line = `• ${i.qty} x ${i.name}`;
+        if (i.size) line += ` (talle ${i.size})`;
+        if (i.unitPrice > 0) line += ` — ${formatPrice(i.unitPrice * i.qty, i.pricePrefix)}`;
+        return line;
+      });
+      const total = items.reduce((s, i) => s + i.unitPrice * i.qty, 0);
+      const msg = `¡Hola! Quiero hacer este pedido:\n\n${lines.join('\n')}\n\nTotal: ${formatPrice(total)}`;
+      return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
     }
 
     function renderCart() {
@@ -2750,7 +2786,7 @@
       const totalAmt = visible.reduce((s, i) => s + i.unitPrice * i.qty, 0);
       const prefix = visible.find(i => i.unitPrice > 0)?.pricePrefix || '$';
       html += `<div class="cart-total-row"><span>Total</span><span>${formatPrice(totalAmt, prefix)}</span></div>`;
-      html += `<button class="cart-checkout-btn">FINALIZAR COMPRA</button>`;
+      html += `<a class="cart-checkout-btn" href="${buildOrderWhatsAppUrl()}" target="_blank" rel="noopener">${WA_ICON}<span>Finalizar compra</span></a>`;
       list.innerHTML = html;
     }
 
