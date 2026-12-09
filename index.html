@@ -2688,6 +2688,8 @@
       });
     }
     buildWantButtons();
+    // Link compartido de un producto: se abre cuando terminó de cargar toda la página
+    document.addEventListener('DOMContentLoaded', () => openProductFromUrl());
 
     // Product media carousel
     function slideMedia(e, btn, dir) {
@@ -2915,6 +2917,7 @@
       const idx = btns.indexOf(btn);
       setDetailVariantDesc(idx);
       updateDetailTitle();
+      setProductUrl();
       if (currentVariantStarts) renderDetailMedia(idx);
     }
 
@@ -3125,6 +3128,47 @@
         dstTrack.innerHTML = srcTrack.innerHTML;
         dstTrack.style.transform = 'translateX(0)';
       }
+
+      currentDetailId = d.id || '';
+      setProductUrl();
+    }
+
+    // ---- Rutas de producto: ?producto=pareo-tenerife (para compartir el link de cada modelo) ----
+    const PRODUCT_SLUGS = { gorro: 'gorro-surf', pareos: 'pareo', elasticos: 'elastico', pinza: 'pinza' };
+    let currentDetailId = '';
+    const slugify = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    function productSlug(id, model) {
+      const base = PRODUCT_SLUGS[id] || slugify(id);
+      return model ? `${base}-${slugify(model)}` : base;
+    }
+    // Pone en la barra de direcciones la ruta del producto abierto
+    function setProductUrl() {
+      if (!currentDetailId || !document.getElementById('detailPage').classList.contains('open')) return;
+      const active = document.querySelector('#detailSizeBtns .size-btn.active');
+      const slug = productSlug(currentDetailId, active ? active.textContent.trim() : '');
+      history.replaceState(history.state, '', `${location.pathname}?producto=${slug}`);
+    }
+    // Saca la ruta del producto cuando se cierra el detalle
+    function clearProductUrl() {
+      if (new URLSearchParams(location.search).has('producto')) {
+        history.replaceState(history.state, '', location.pathname);
+      }
+    }
+    // Si se entra con un link de producto, abrir ese producto
+    function openProductFromUrl() {
+      const slug = new URLSearchParams(location.search).get('producto');
+      if (!slug) return;
+      history.replaceState(null, '', location.pathname);   // "volver" lleva al inicio de la web
+      for (const t of document.querySelectorAll('#catalogo .product-card[data-id]')) {
+        if (t.dataset.proximamente === 'true') continue;
+        const models = t.dataset.sizes ? t.dataset.sizes.split('|') : [''];
+        const i = models.findIndex(m => productSlug(t.dataset.id, m) === slug);
+        if (i === -1) continue;
+        const card = document.querySelector(`#productos .product-card[data-variant-of="${t.dataset.id}"][data-selected-variant="${i}"]`);
+        openModal(card || t);
+        return;
+      }
     }
 
     // --- Overlay history handling ---
@@ -3147,7 +3191,7 @@
     function leaveOverlay() {
       if (overlayHistoryActive) {
         overlayHistoryActive = false;
-        history.replaceState(null, '', location.pathname + location.search);
+        history.replaceState(null, '', location.pathname);
       }
       closeAllOverlays();
     }
@@ -3188,6 +3232,7 @@
     }
 
     function closeAllOverlays() {
+      clearProductUrl();
       const detail = document.getElementById('detailPage');
       const about = document.getElementById('aboutPage');
       const info = document.getElementById('infoPage');
