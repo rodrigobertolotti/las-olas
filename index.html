@@ -2748,13 +2748,47 @@
 
     // Filter by category (used from nav dropdown)
     function filterCategory(category) {
-      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.filter-btn').forEach(b => {
-        if (b.dataset.filter === category) b.classList.add('active');
-      });
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b.dataset.filter === category));
       document.querySelectorAll('#productos .product-card').forEach(card => {
         card.style.display = (category === 'all' || card.dataset.sub === category) ? '' : 'none';
       });
+      currentShopRoute = category === 'all' ? 'tienda' : slugify(category);
+      syncShopUrl();
+    }
+
+    // ---- Rutas de la tienda: /tienda, /gorros, /pareos, /elasticos, /pinzas, /antiviento ----
+    // Cada una tiene su página en /<ruta>/index.html (vista previa al compartir) que redirige a /?categoria=<ruta>.
+    const SHOP_ROUTES = {
+      tienda: { category: 'all' },
+      gorros: { category: 'Gorros' },
+      pareos: { category: 'Pareos' },
+      antiviento: { category: 'Antiviento' },
+      elasticos: { product: 'elasticos' },
+      pinzas: { product: 'pinza' },
+    };
+    let currentShopRoute = 'tienda';
+    // Muestra solo los modelos de un producto (ej: todos los elásticos)
+    function filterProduct(id, route) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('#productos .product-card').forEach(card => {
+        card.style.display = card.dataset.variantOf === id ? '' : 'none';
+      });
+      currentShopRoute = route;
+      syncShopUrl();
+    }
+    function showShopRoute(route) {
+      const r = SHOP_ROUTES[route];
+      if (!r) return false;
+      openShop();
+      if (r.product) filterProduct(r.product, route); else filterCategory(r.category);
+      return true;
+    }
+    // Pone en la barra de direcciones la ruta de la tienda (si la tienda está a la vista)
+    function syncShopUrl() {
+      const shop = document.getElementById('shopPage');
+      const detail = document.getElementById('detailPage');
+      if (!shop || !shop.classList.contains('open') || (detail && detail.classList.contains('open'))) return;
+      history.replaceState(history.state, '', `/${currentShopRoute}`);
     }
 
     let cartItems = []; // [{name, sub, pricePrefix, unitPrice, qty}]
@@ -3154,13 +3188,23 @@
     // Saca la ruta del producto cuando se cierra el detalle
     function clearProductUrl() {
       if (location.pathname.startsWith('/producto/') || new URLSearchParams(location.search).has('producto')) {
-        history.replaceState(history.state, '', '/');
+        const shop = document.getElementById('shopPage');
+        history.replaceState(history.state, '', shop && shop.classList.contains('open') ? `/${currentShopRoute}` : '/');
       }
     }
     // Si se entra con un link de producto, abrir ese producto
     function openProductFromUrl() {
+      // Ruta de la tienda: /?categoria=pareos (o /pareos)
+      const params = new URLSearchParams(location.search);
+      const shopPath = location.pathname.match(/^\/([a-z]+)\/?$/);
+      const route = params.get('categoria') || (shopPath && shopPath[1]);
+      if (route && SHOP_ROUTES[route]) {
+        history.replaceState(null, '', '/');
+        showShopRoute(route);
+        return;
+      }
       const fromPath = location.pathname.match(/^\/producto\/([^/]+)\/?$/);
-      const slug = new URLSearchParams(location.search).get('producto') || (fromPath && fromPath[1]);
+      const slug = params.get('producto') || (fromPath && fromPath[1]);
       if (!slug) return;
       history.replaceState(null, '', '/');   // "volver" lleva al inicio de la web
       for (const t of document.querySelectorAll('#catalogo .product-card[data-id]')) {
@@ -3209,11 +3253,21 @@
     }
 
     window.addEventListener('popstate', function() {
-      if (overlayHistoryActive) {
-        overlayHistoryActive = false;
-        closeAllOverlays();
-        window.scrollTo(0, overlayReturnScroll);
+      if (!overlayHistoryActive) return;
+      overlayHistoryActive = false;
+      const shop = document.getElementById('shopPage');
+      const otherOpen = ['detailPage', 'aboutPage', 'infoPage', 'cartPage']
+        .some(id => { const el = document.getElementById(id); return el && el.classList.contains('open'); });
+      closeAllOverlays();
+      if (otherOpen && shop && shop.classList.contains('open')) {
+        // Se cerró algo abierto sobre la tienda: queda la tienda, y un "atrás" más vuelve al inicio
+        pushOverlayHistory();
+        syncShopUrl();
+        return;
       }
+      if (shop) shop.classList.remove('open');
+      document.body.style.overflow = '';
+      window.scrollTo(0, overlayReturnScroll);
     });
 
     function closeDetail() {
@@ -3263,6 +3317,7 @@
       if (shop) shop.classList.remove('open');
       document.body.style.overflow = '';
       document.querySelectorAll('nav.mobile-menu-open').forEach(n => n.classList.remove('mobile-menu-open'));
+      history.replaceState(history.state, '', '/');
       window.scrollTo(0, 0);
     }
 
@@ -3278,6 +3333,7 @@
       document.getElementById('shopPage').classList.add('open');
       document.getElementById('shopPage').scrollTop = 0;
       document.body.style.overflow = 'hidden';
+      syncShopUrl();
     }
     document.addEventListener('click', e => {
       const a = e.target.closest('a');
@@ -3435,18 +3491,7 @@
     });
 
     document.querySelectorAll('.filter-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const filter = btn.dataset.filter;
-        document.querySelectorAll('#productos .product-card').forEach(card => {
-          if (filter === 'all' || card.dataset.sub === filter) {
-            card.style.display = '';
-          } else {
-            card.style.display = 'none';
-          }
-        });
-      });
+      btn.addEventListener('click', () => filterCategory(btn.dataset.filter));
     });
   </script>
 

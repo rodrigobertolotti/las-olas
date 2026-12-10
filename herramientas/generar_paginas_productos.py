@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-Genera una página por cada modelo de producto en /producto/<slug>/index.html.
+Genera una página por cada modelo de producto en /producto/<slug>/index.html
+y una por cada sección de la tienda (/tienda, /gorros, /pareos, /elasticos, /pinzas, /antiviento).
 
 Para qué sirve: cuando alguien comparte un link como
 https://www.calamar.com.uy/producto/pareo-lanzarote por WhatsApp, Instagram o Facebook,
@@ -70,9 +71,11 @@ def imagen_vista_previa(foto, destino):
     im.save(destino, quality=84, optimize=True, progressive=True)
 
 
-def pagina(slug, titulo, descripcion):
-    url = f'{SITIO}/producto/{slug}'
-    destino = f'/?producto={slug}'
+def pagina(ruta, destino, titulo, descripcion, imagen=None, lado=1080, alto=None):
+    """ruta: '/producto/pareo-lanzarote' o '/pareos'. imagen: URL absoluta (por defecto <ruta>/og.jpg)."""
+    url = f'{SITIO}{ruta}'
+    imagen = imagen or f'{url}/og.jpg'
+    alto = alto or lado
     e = lambda t: html.escape(t, quote=True)
     return f'''<!DOCTYPE html>
 <html lang="es">
@@ -84,20 +87,20 @@ def pagina(slug, titulo, descripcion):
   <link rel="canonical" href="{url}" />
   <link rel="icon" type="image/png" href="/favicon.png" />
   <!-- Vista previa al compartir este producto -->
-  <meta property="og:type" content="product" />
+  <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Cala Mar" />
   <meta property="og:locale" content="es_UY" />
   <meta property="og:url" content="{url}" />
   <meta property="og:title" content="{e(titulo)}" />
   <meta property="og:description" content="{e(descripcion)}" />
-  <meta property="og:image" content="{url}/og.jpg" />
-  <meta property="og:image:width" content="1080" />
-  <meta property="og:image:height" content="1080" />
+  <meta property="og:image" content="{imagen}" />
+  <meta property="og:image:width" content="{lado}" />
+  <meta property="og:image:height" content="{alto}" />
   <meta property="og:image:alt" content="{e(titulo)}" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="{e(titulo)}" />
   <meta name="twitter:description" content="{e(descripcion)}" />
-  <meta name="twitter:image" content="{url}/og.jpg" />
+  <meta name="twitter:image" content="{imagen}" />
   <!-- Las personas van directo al producto en la web -->
   <script>location.replace('{destino}');</script>
   <noscript><meta http-equiv="refresh" content="0; url={destino}" /></noscript>
@@ -112,7 +115,8 @@ def pagina(slug, titulo, descripcion):
 def main():
     shutil.rmtree(CARPETA, ignore_errors=True)   # todo lo de /producto se genera desde cero
     generadas = []
-    for p in leer_catalogo():
+    productos = leer_catalogo()
+    for p in productos:
         if p.get('proximamente') == 'true':
             continue   # productos en "Próximamente" no tienen link propio todavía
         modelos = p['sizes'].split('|') if p.get('sizes') else ['']
@@ -131,11 +135,56 @@ def main():
             os.makedirs(carpeta)
             imagen_vista_previa(p['fotos'][foto_idx], os.path.join(carpeta, 'og.jpg'))
             with open(os.path.join(carpeta, 'index.html'), 'w', encoding='utf-8') as f:
-                f.write(pagina(slug, titulo, descripcion))
+                f.write(pagina(f'/producto/{slug}', f'/?producto={slug}', titulo, descripcion))
             generadas.append(f'/producto/{slug}  ({p["fotos"][foto_idx]})')
+    generadas += generar_secciones(productos)
     print(f'{len(generadas)} páginas generadas:')
     for g in generadas:
         print('  ' + g)
+
+
+# Secciones de la tienda: ruta -> (productos que muestra, título, texto, producto cuya foto se usa)
+SECCIONES = {
+    'tienda':     (None, 'Tienda | Cala Mar',
+                   'Pareos pollera con toalla, elásticos y pinzas antiviento para tu reposera, y gorros de surf. Diseñados en Punta del Este.', None),
+    'gorros':     (['gorro'], 'Gorros de surf | Cala Mar', None, 'gorro'),
+    'pareos':     (['pareos'], 'Pareos pollera con toalla | Cala Mar', None, 'pareos'),
+    'elasticos':  (['elasticos'], 'Elásticos antiviento | Cala Mar', None, 'elasticos'),
+    'pinzas':     (['pinza'], 'Pinzas antiviento | Cala Mar', None, 'pinza'),
+    'antiviento': (['elasticos', 'pinza'], 'Antiviento: elásticos y pinzas | Cala Mar',
+                   'Elásticos y pinzas para que el viento no te vuele la toalla ni el pareo de la reposera.', 'elasticos'),
+}
+
+
+def generar_secciones(productos):
+    por_id = {p['id']: p for p in productos}
+    hechas = []
+    for ruta, (ids, titulo, texto, foto_de) in SECCIONES.items():
+        partes = []
+        for i in ids or []:
+            p = por_id.get(i)
+            if not p:
+                continue
+            modelos = p['sizes'].split('|') if p.get('sizes') else []
+            if p.get('proximamente') == 'true':
+                partes.append('Próximamente')
+            elif modelos:
+                nombres = ', '.join(modelos[:-1]) + ' y ' + modelos[-1] if len(modelos) > 1 else modelos[0]
+                partes.append(f'{len(modelos)} modelos: {nombres} · {precio_de(p)}' if len(ids) == 1 else f'{p["name"]}: {precio_de(p)}')
+        desc = texto or (por_id[ids[0]].get('desc', '') if ids and ids[0] in por_id else '')
+        descripcion = ' · '.join(partes + [desc]) if partes else desc
+        carpeta = os.path.join(RAIZ, ruta)
+        shutil.rmtree(carpeta, ignore_errors=True)
+        os.makedirs(carpeta)
+        if foto_de and por_id.get(foto_de, {}).get('fotos'):
+            imagen_vista_previa(por_id[foto_de]['fotos'][0], os.path.join(carpeta, 'og.jpg'))
+            extra = {}
+        else:
+            extra = {'imagen': f'{SITIO}/og-image.jpg', 'lado': 1200, 'alto': 630}   # imagen general de la web
+        with open(os.path.join(carpeta, 'index.html'), 'w', encoding='utf-8') as f:
+            f.write(pagina(f'/{ruta}', f'/?categoria={ruta}', titulo, descripcion, **extra))
+        hechas.append(f'/{ruta}')
+    return hechas
 
 
 if __name__ == '__main__':
