@@ -2393,8 +2393,9 @@
               <img class="product-media-slide" src="/gorro-rombos-3.webp" alt="Gorro Rombos, detalle de la correa de neopreno con traba">
             </div>
           </div>
-          <!-- Fotos extra que se muestran en el detalle cuando se elige la opción 0 ("Con casco") -->
-          <div class="option-media" data-option="0" hidden>
+          <!-- Fotos extra del detalle con la opción 0 ("Con casco"). data-model="0": solo en el modelo Hojas,
+               porque en estas fotos se ve el gorro Hojas (sacar data-model para mostrarlas en todos) -->
+          <div class="option-media" data-option="0" data-model="0" hidden>
             <img src="/gorro-casco-1.webp" alt="Gorro surf junto a su casco interno sobre una tabla" loading="lazy">
             <img src="/gorro-casco-2.webp" alt="Casco interno colocado dentro del gorro" loading="lazy">
             <img src="/gorro-casco-3.webp" alt="Gorro con el casco interno y la correa de neopreno" loading="lazy">
@@ -2968,7 +2969,7 @@
     // Fotos del detalle. Con modelos (data-variant-starts) se muestran solo las fotos del modelo elegido;
     // para ver otro modelo hay que seleccionarlo. Sin modelos se muestran todas.
     let currentDetailSlides = [];
-    let currentOptionMedia = {};   // { índice de opción: [imgs] }, ej: fotos del casco
+    let currentOptionMedia = {};   // { índice de opción: { model, imgs } }, ej: fotos del casco
     let currentDetailEmoji = '';
     let currentDetailName = '';
     function renderDetailMedia(variantIdx) {
@@ -2986,7 +2987,8 @@
       // Fotos extra de la opción elegida (ej: "Con casco" suma las fotos del casco)
       const optBtns = Array.from(document.querySelectorAll('#detailOptionBtns .size-btn'));
       const optIdx = optBtns.findIndex(b => b.classList.contains('active'));
-      if (optIdx >= 0 && currentOptionMedia[optIdx]) slides = slides.concat(currentOptionMedia[optIdx]);
+      const extra = optIdx >= 0 ? currentOptionMedia[optIdx] : null;
+      if (extra && (extra.model == null || extra.model === variantIdx)) slides = slides.concat(extra.imgs);
       if (!slides.length) {
         container.innerHTML = `<div class="detail-emoji-fallback">${currentDetailEmoji}</div>`;
         return;
@@ -3144,7 +3146,10 @@
       currentDetailSlides = cardCarousel ? Array.from(cardCarousel.querySelectorAll('.product-media-slide')) : [];
       currentOptionMedia = {};
       card.querySelectorAll('.option-media').forEach(el => {
-        currentOptionMedia[Number(el.dataset.option)] = Array.from(el.querySelectorAll('img'));
+        currentOptionMedia[Number(el.dataset.option)] = {
+          model: el.dataset.model != null ? Number(el.dataset.model) : null,
+          imgs: Array.from(el.querySelectorAll('img')),
+        };
       });
       currentDetailEmoji = d.emoji || '';
       currentDetailName = d.name;
