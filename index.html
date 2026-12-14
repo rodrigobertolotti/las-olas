@@ -1455,6 +1455,7 @@
       font-weight: 600;
     }
     .size-btn:hover:not(.active) { border-color: var(--blue); }
+    .size-btn .talle-medida { font-size: 0.85em; opacity: 0.75; margin-left: 4px; }
 
     .detail-price {
       font-size: 2.16rem;
@@ -2201,6 +2202,12 @@
           <div class="detail-size-btns" id="detailOptionBtns"></div>
         </div>
 
+        <!-- TALLE (ej: gorro M / S) -->
+        <div class="detail-size-selector" id="detailTalleSelector">
+          <p class="detail-size-label">Talle</p>
+          <div class="detail-size-btns" id="detailTalleBtns"></div>
+        </div>
+
         <p class="detail-price" id="detailPrice"></p>
 
         <!-- QUANTITY -->
@@ -2375,10 +2382,10 @@
           data-emoji="👒" data-id="gorro" data-singular="Gorro" data-name="Gorro surf" data-sub="Gorros"
           data-sizes="Hojas|Rombos" data-size-label="Modelo" data-variant-starts="0|7"
           data-variant-descs="Estampado de hojas tropicales en marrón, negro y blanco. Un diseño clásico que combina con todo y queda bien tanto en el agua como en la playa. Fácil de distinguir entre los gorros tradicionales: permite reconocer a quien lo tiene puesto entre la multitud de la playa en verano.|Estampado de rombos en verde oliva, rojo y celeste sobre fondo crema. Un diseño alegre y con personalidad para destacarte entre las olas. Fácil de distinguir entre los gorros tradicionales: permite reconocer a quien lo tiene puesto entre la multitud de la playa en verano."
-          data-options="Con casco|Sin casco" data-option-label="Casco" data-option-prices="$2.390|$1.890"
-          data-desc="Gorro diseñado para usar dentro y fuera del agua: cómodo en el día a día y firme en el mar. El enganche de neopreno al cuello lo mantiene en su lugar aun con olas y revolcones, y la visera rígida no te tapa la vista después de hacer patitos o revolcones. Diseño único y exclusivo que facilita identificar desde la orilla a quien lo esté usando. Viene opcionalmente con un casco de plástico que se coloca por dentro del gorro y te protege de los golpes, ideal para surf, kitesurf, windsurf o cualquier deporte acuático. Lo podés usar y encargar con o sin casco."
+          data-options="Con casco|Sin casco" data-option-label="Casco" data-talles="M|S" data-talle-medidas="56-60 cm|50-54 cm" data-option-prices="$2.390|$1.890"
+          data-desc="Gorro diseñado para usar dentro y fuera del agua: cómodo en el día a día y firme en el mar. El enganche de neopreno al cuello lo mantiene en su lugar aun con olas y revolcones, y la visera rígida no te tapa la vista después de hacer patitos o revolcones. Diseño único y exclusivo que facilita identificar desde la orilla a quien lo esté usando. Viene opcionalmente con un casco de plástico que se coloca por dentro del gorro y te protege de los golpes, ideal para surf, kitesurf, windsurf o cualquier deporte acuático. Lo podés usar y encargar con o sin casco. Talles: M (56-60 cm) y S (50-54 cm)."
           data-price="$2.390" data-badge="" data-badge-class=""
-          data-detail="Para usar dentro y fuera del agua||Enganche al cuello de neopreno: cómodo y resistente a olas y revolcones||Visera rígida que no te tapa la vista después de hacer patitos o revolcones||Casco de plástico que se coloca dentro del gorro y protege de los golpes||Ideal para surf, kitesurf, windsurf y otros deportes acuáticos">
+          data-detail="Para usar dentro y fuera del agua||Enganche al cuello de neopreno: cómodo y resistente a olas y revolcones||Visera rígida que no te tapa la vista después de hacer patitos o revolcones||Casco de plástico que se coloca dentro del gorro y protege de los golpes||Ideal para surf, kitesurf, windsurf y otros deportes acuáticos||Talles: M (56-60 cm de contorno de cabeza) y S (50-54 cm)">
           <div class="product-img-wrap">
             <div class="product-media-carousel">
               <img class="product-media-slide" src="/gorro-1-1.webp" alt="Gorro surf con estampado de hojas y correa al mentón, de cerca">
@@ -2485,7 +2492,7 @@
       let price = d.price;
       if (optionPrices && opcion != null) price = optionPrices[opcion];
       else if (optionPrices) price = optionPrices.slice().sort((a, b) => parsePrice(a) - parsePrice(b)).join(' / ');
-      const keep = ['sub', 'name', 'sizes', 'sizeLabel', 'options', 'optionLabel', 'optionPrices', 'variantDescs', 'price', 'emoji'];
+      const keep = ['sub', 'name', 'sizes', 'sizeLabel', 'options', 'optionLabel', 'optionPrices', 'variantDescs', 'price', 'emoji', 'talles', 'talleMedidas'];
       const attrs = keep.filter(k => d[k] != null)
         .map(k => `data-${k.replace(/[A-Z]/g, m => '-' + m.toLowerCase())}="${escAttr(d[k])}"`).join(' ');
       const optAttr = opcion != null ? ` data-selected-option="${opcion}"` : '';
@@ -2629,6 +2636,7 @@
       let name = d.name, size = '';
       if (model && (d.sizeLabel || 'Talle') !== 'Talle') name += ' – ' + model; else size = model;
       if (option) name += ' (' + option + ')';
+      if (d.talles) size = d.talles.split('|')[0];   // talle por defecto: M
       addToCart(name, d.sub || '', '$', parsePrice(priceText), 1, size);
       document.getElementById('cartPopupOverlay').classList.add('open');
     }
@@ -2644,6 +2652,7 @@
         size: sizes[Number(d.selectedVariant || 0)] || '',
         sizeLabel: d.sizeLabel || 'Talle',
         option: d.selectedOption != null ? (options[Number(d.selectedOption)] || '') : '',
+        talle: d.talles ? d.talles.split('|')[0] : '',
         qty: 1,
         intro: '¡Hola! Lo quiero:'
       });
@@ -3039,18 +3048,25 @@
     function getDetailSelection() {
       const size = document.querySelector('#detailSizeBtns .size-btn.active');
       const option = document.querySelector('#detailOptionBtns .size-btn.active');
+      const talle = document.querySelector('#detailTalleBtns .size-btn.active');
       return {
         name: currentDetailBaseName,
         sub: document.getElementById('detailSub').textContent,
         size: size ? size.textContent.trim() : '',
-        option: option ? option.textContent.trim() : ''
+        option: option ? option.textContent.trim() : '',
+        talle: talle ? talle.dataset.talle : ''
       };
     }
 
-    function whatsAppUrlFor({ name, size, sizeLabel, option, qty, intro }) {
+    function selectTalle(btn) {
+      btn.closest('.detail-size-btns').querySelectorAll('.size-btn').forEach(b => b.classList.toggle('active', b === btn));
+    }
+
+    function whatsAppUrlFor({ name, size, sizeLabel, option, talle, qty, intro }) {
       let msg = `${intro} ${name}`;
       if (size) msg += sizeLabel === 'Talle' ? ` (talle ${size})` : ` – ${size}`;
       if (option) msg += ` – ${option}`;
+      if (talle) msg += ` – talle ${talle}`;
       if (qty > 1) msg += ` – ${qty} unidades`;
       return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
     }
@@ -3124,6 +3140,20 @@
       } else {
         optionBtns.innerHTML = '';
         optionSelector.style.display = 'none';
+      }
+
+      // Talle (data-talles="M|S", data-talle-medidas="56-60 cm|50-54 cm"); el primero queda elegido
+      const talleSelector = document.getElementById('detailTalleSelector');
+      const talleBtns = document.getElementById('detailTalleBtns');
+      if (d.talles) {
+        const medidas = d.talleMedidas ? d.talleMedidas.split('|') : [];
+        talleBtns.innerHTML = d.talles.split('|').map((t, i) =>
+          `<button class="size-btn${i===0?' active':''}" data-talle="${t}" onclick="selectTalle(this)">${t}${medidas[i] ? ` <span class="talle-medida">${medidas[i]}</span>` : ''}</button>`
+        ).join('');
+        talleSelector.style.display = 'block';
+      } else {
+        talleBtns.innerHTML = '';
+        talleSelector.style.display = 'none';
       }
 
       // Accordion description
@@ -3474,6 +3504,7 @@
       let cartName = sel.name;
       if (currentSizeLabel !== 'Talle' && size) { cartName = sel.name + ' – ' + size; size = ''; }
       if (sel.option) cartName += ' (' + sel.option + ')';
+      if (sel.talle) size = sel.talle;   // en el carrito se ve "· Talle M"
       addToCart(cartName, sub, currentPricePrefix, currentUnitPrice, qty, size);
       document.getElementById('cartPopupOverlay').classList.add('open');
     }
