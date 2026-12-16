@@ -10,7 +10,7 @@
 //   META_GRAPH_VERSION     (opcional) versión de la API, ej: "v24.0". Sin esto se usa la versión por defecto.
 // Sin META_CAPI_TOKEN la función no hace nada (responde 204) y la web sigue funcionando solo con el píxel.
 
-const PIXEL_ID = '1051525704673708';
+const PIXEL_ID = '1916851919671918';
 const EVENTOS_PERMITIDOS = new Set(['PageView', 'ViewContent', 'AddToCart', 'InitiateCheckout', 'Purchase', 'Contact', 'Lead']);
 
 function limpiar(obj) {
