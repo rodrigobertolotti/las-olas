@@ -2,6 +2,8 @@
 """
 Genera una página por cada modelo de producto en /producto/<slug>/index.html
 y una por cada sección de la tienda (/tienda, /gorros, /pareos, /elasticos, /pinzas, /antiviento).
+También genera catalogo-meta.csv: el catálogo de productos para Meta (Commerce Manager), con el mismo
+identificador por modelo que usan los eventos del píxel (ej: pareo-tenerife).
 
 Para qué sirve: cuando alguien comparte un link como
 https://www.calamar.com.uy/producto/pareo-lanzarote por WhatsApp, Instagram o Facebook,
@@ -17,6 +19,7 @@ un modelo, un precio, una descripción o la primera foto de un modelo:
 
 Necesita Pillow (pip install pillow) para armar las imágenes de vista previa.
 """
+import csv
 import html
 import os
 import re
@@ -138,6 +141,7 @@ def main():
                 f.write(pagina(f'/producto/{slug}', f'/?producto={slug}', titulo, descripcion))
             generadas.append(f'/producto/{slug}  ({p["fotos"][foto_idx]})')
     generadas += generar_secciones(productos)
+    generadas.append(generar_catalogo_meta(productos))
     print(f'{len(generadas)} páginas generadas:')
     for g in generadas:
         print('  ' + g)
@@ -185,6 +189,67 @@ def generar_secciones(productos):
             f.write(pagina(f'/{ruta}', f'/?categoria={ruta}', titulo, descripcion, **extra))
         hechas.append(f'/{ruta}')
     return hechas
+
+
+# Datos fijos del catálogo de Meta por producto
+CATEGORIAS_META = {
+    'gorro': 'Gorros de surf',
+    'pareos': 'Pareos pollera con toalla',
+    'elasticos': 'Antiviento > Elásticos para reposera',
+    'pinza': 'Antiviento > Pinzas para reposera',
+}
+
+
+def generar_catalogo_meta(productos):
+    """Catálogo para Meta: una fila por modelo. id = mismo identificador que mandan los eventos del píxel.
+    Se publica en https://www.calamar.com.uy/catalogo-meta.csv y Meta lo lee todos los días."""
+    filas = []
+    for p in productos:
+        if p.get('proximamente') == 'true' or not p.get('fotos'):
+            continue
+        modelos = p['sizes'].split('|') if p.get('sizes') else ['']
+        descs = p['variant-descs'].split('|') if p.get('variant-descs') else []
+        base = PRODUCT_SLUGS.get(p['id'], slugify(p['id']))
+        # Precio: si tiene opciones (ej: con o sin casco) se usa el más bajo; las opciones van en la descripción
+        if p.get('option-prices'):
+            precios = [int(re.sub(r'\D', '', x)) for x in p['option-prices'].split('|')]
+            opciones = p.get('options', '').split('|')
+            precio = min(precios)
+            detalle_opciones = ' · '.join(f'{o}: ${n:,}'.replace(',', '.') for o, n in zip(opciones, precios))
+        else:
+            precio = int(re.sub(r'\D', '', p.get('price', '')) or 0)
+            detalle_opciones = ''
+        if not precio:
+            continue
+        for i, modelo in enumerate(modelos):
+            slug = f'{base}-{slugify(modelo)}' if modelo else base
+            texto = descs[i] if i < len(descs) and descs[i] else p.get('desc', '')
+            partes = [texto]
+            if detalle_opciones:
+                partes.append(detalle_opciones)
+            if p.get('talles'):
+                medidas = p.get('talle-medidas', '').split('|')
+                partes.append('Talles: ' + ', '.join(f'{t} ({m})' if m else t for t, m in zip(p['talles'].split('|'), medidas + [''] * 9)))
+            filas.append({
+                'id': slug,
+                'title': f"{p['name']} - {modelo}" if modelo else p['name'],
+                'description': ' '.join((x.strip() if x.strip().endswith('.') else x.strip() + '.') for x in partes if x.strip())[:5000],
+                'availability': 'in stock',
+                'condition': 'new',
+                'price': f'{precio} UYU',
+                'link': f'{SITIO}/producto/{slug}',
+                'image_link': f'{SITIO}/producto/{slug}/og.jpg',   # JPG cuadrado, el formato que mejor acepta Meta
+                'brand': 'Cala Mar',
+                'item_group_id': base,
+                'product_type': CATEGORIAS_META.get(p['id'], p.get('sub', '')),
+                'pattern': modelo,
+            })
+    ruta = os.path.join(RAIZ, 'catalogo-meta.csv')
+    with open(ruta, 'w', encoding='utf-8', newline='') as f:
+        w = csv.DictWriter(f, fieldnames=list(filas[0].keys()))
+        w.writeheader()
+        w.writerows(filas)
+    return f'/catalogo-meta.csv  ({len(filas)} productos)'
 
 
 if __name__ == '__main__':
