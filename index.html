@@ -26,6 +26,24 @@
   <meta name="twitter:description" content="Accesorios de playa diseñados en Punta del Este: pareos pollera con toalla, elásticos y pinzas antiviento para tu reposera, y gorros de surf. Pedidos por WhatsApp." />
   <meta name="twitter:image" content="https://www.calamar.com.uy/og-image.jpg" />
 
+  <!-- Meta Pixel Code (ID 1051525704673708). Los eventos se mandan con trackMeta(), que también los
+       envía a la API de conversiones (/api/meta-evento) con el mismo event_id para no contarlos dos veces. -->
+  <script>
+  !function(f,b,e,v,n,t,s)
+  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+  n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}(window, document,'script',
+  'https://connect.facebook.net/en_US/fbevents.js');
+  fbq('init', '1051525704673708');
+  </script>
+  <noscript><img height="1" width="1" style="display:none"
+  src="https://www.facebook.com/tr?id=1051525704673708&ev=PageView&noscript=1"
+  /></noscript>
+  <!-- End Meta Pixel Code -->
+
   <!-- Datos del negocio para Google (ubicación, contacto, Instagram) -->
   <script type="application/ld+json">
 {
@@ -2466,6 +2484,40 @@
     // Numero de WhatsApp para consultas (formato internacional, sin + ni espacios)
     const WHATSAPP_NUMBER = '59897042534';
 
+    // ---- Meta: píxel + API de conversiones ----
+    // Cada evento se manda al píxel (navegador) y a /api/meta-evento (servidor) con el mismo event_id.
+    // Evento que se usa cuando alguien manda el pedido por WhatsApp ("Finalizar compra" o "¡Lo quiero!").
+    // La compra real se cierra por WhatsApp, por eso es "InitiateCheckout"; cambiar a 'Purchase' si se prefiere.
+    const META_CHECKOUT_EVENT = 'InitiateCheckout';
+    function leerCookie(nombre) {
+      const m = document.cookie.match(new RegExp('(?:^|; )' + nombre + '=([^;]*)'));
+      return m ? decodeURIComponent(m[1]) : undefined;
+    }
+    function trackMeta(eventName, data) {
+      const eventId = `${eventName}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+      const custom = Object.assign({ currency: 'UYU' }, data);
+      try { if (window.fbq) fbq('track', eventName, custom, { eventID: eventId }); } catch (e) {}
+      try {
+        const body = JSON.stringify({
+          event_name: eventName, event_id: eventId, event_source_url: location.href,
+          custom_data: custom, fbp: leerCookie('_fbp'), fbc: leerCookie('_fbc'),
+        });
+        if (navigator.sendBeacon) navigator.sendBeacon('/api/meta-evento', new Blob([body], { type: 'application/json' }));
+        else fetch('/api/meta-evento', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true });
+      } catch (e) {}
+    }
+    // Datos de una lista de ítems del carrito para Meta
+    function metaContents(items) {
+      return {
+        content_type: 'product',
+        content_ids: items.map(i => i.contentId || i.name),
+        contents: items.map(i => ({ id: i.contentId || i.name, quantity: i.qty, item_price: i.unitPrice })),
+        num_items: items.reduce((n, i) => n + i.qty, 0),
+        value: items.reduce((n, i) => n + i.unitPrice * i.qty, 0),
+      };
+    }
+    trackMeta('PageView', {});
+
     // Precios: "$2.490" -> 2490, y 2490 -> "$2.490" (punto de miles)
     function parsePrice(text) {
       const m = String(text).match(/[\d.,]+/);
@@ -2649,18 +2701,24 @@
       if (model && (d.sizeLabel || 'Talle') !== 'Talle') name += ' – ' + model; else size = model;
       if (option) name += ' (' + option + ')';
       if (d.talles) size = d.talles.split('|')[0];   // talle por defecto: el primero (Adultos)
-      return { name, sub: d.sub || '', pricePrefix: '$', unitPrice: parsePrice(priceText), qty: 1, size };
+      const contentId = d.variantOf ? productSlug(d.variantOf, model) : '';
+      return { name, sub: d.sub || '', pricePrefix: '$', unitPrice: parsePrice(priceText), qty: 1, size, contentId };
     }
     function addCardToCart(e, btn) {
       e.stopPropagation();
       const it = cardItem(btn.closest('.product-card').dataset);
-      addToCart(it.name, it.sub, it.pricePrefix, it.unitPrice, it.qty, it.size);
+      addToCart(it.name, it.sub, it.pricePrefix, it.unitPrice, it.qty, it.size, it.contentId);
       document.getElementById('cartPopupOverlay').classList.add('open');
     }
 
     function wantProduct(e, btn) {
       e.stopPropagation();
-      btn.href = orderWhatsAppUrl([cardItem(btn.closest('.product-card').dataset)]);
+      const item = cardItem(btn.closest('.product-card').dataset);
+      btn.href = orderWhatsAppUrl([item]);
+      trackCheckout([item]);
+    }
+    function trackCheckout(items) {
+      trackMeta(META_CHECKOUT_EVENT, metaContents(items));
     }
 
     function pickVariant(e, chip, index) {
@@ -2828,10 +2886,11 @@
       updateCartBadge();
     }
 
-    function addToCart(name, sub, pricePrefix, unitPrice, qty, size) {
+    function addToCart(name, sub, pricePrefix, unitPrice, qty, size, contentId) {
       const existing = cartItems.find(i => i.name === name && i.sub === sub && i.size === size);
-      if (existing) { existing.qty += qty; } else { cartItems.push({name, sub, pricePrefix, unitPrice, qty, size: size || ''}); }
+      if (existing) { existing.qty += qty; } else { cartItems.push({name, sub, pricePrefix, unitPrice, qty, size: size || '', contentId: contentId || ''}); }
       updateCartBadge();
+      trackMeta('AddToCart', Object.assign(metaContents([{ name, unitPrice, qty, contentId }]), { content_name: name }));
     }
 
     function removeFromCart(index) {
@@ -2895,7 +2954,7 @@
       const totalAmt = visible.reduce((s, i) => s + i.unitPrice * i.qty, 0);
       const prefix = visible.find(i => i.unitPrice > 0)?.pricePrefix || '$';
       html += `<div class="cart-total-row"><span>Total</span><span>${formatPrice(totalAmt, prefix)}</span></div>`;
-      html += `<a class="cart-checkout-btn" href="${buildOrderWhatsAppUrl()}" target="_blank" rel="noopener">${WA_ICON}<span>Finalizar compra</span></a>`;
+      html += `<a class="cart-checkout-btn" href="${buildOrderWhatsAppUrl()}" target="_blank" rel="noopener" onclick="trackCheckout(cartItems.filter(i => i.name !== '__misc__'))">${WA_ICON}<span>Finalizar compra</span></a>`;
       list.innerHTML = html;
     }
 
@@ -2972,6 +3031,7 @@
       setDetailVariantDesc(idx);
       updateDetailTitle();
       setProductUrl();
+      trackViewContent();
       if (currentVariantStarts) renderDetailMedia(idx);
     }
 
@@ -3215,6 +3275,20 @@
 
       currentDetailId = d.id || '';
       setProductUrl();
+      trackViewContent();
+    }
+
+    // Meta: "ver producto" con el modelo que se está mirando
+    function trackViewContent() {
+      const active = document.querySelector('#detailSizeBtns .size-btn.active');
+      const model = active ? active.textContent.trim() : '';
+      trackMeta('ViewContent', {
+        content_type: 'product',
+        content_ids: [productSlug(currentDetailId, model)],
+        content_name: model ? `${currentDetailBaseName} - ${model}` : currentDetailBaseName,
+        content_category: document.getElementById('detailSub').textContent,
+        value: currentUnitPrice,
+      });
     }
 
     // ---- Rutas de producto: /producto/pareo-tenerife (para compartir el link de cada modelo) ----
@@ -3518,7 +3592,7 @@
       if (currentSizeLabel !== 'Talle' && size) { cartName = sel.name + ' – ' + size; size = ''; }
       if (sel.option) cartName += ' (' + sel.option + ')';
       if (sel.talle) size = sel.talle;   // en el carrito se ve "· Talle Adultos"
-      addToCart(cartName, sub, currentPricePrefix, currentUnitPrice, qty, size);
+      addToCart(cartName, sub, currentPricePrefix, currentUnitPrice, qty, size, currentDetailId ? productSlug(currentDetailId, sel.size) : '');
       document.getElementById('cartPopupOverlay').classList.add('open');
     }
 
