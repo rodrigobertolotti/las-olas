@@ -2594,7 +2594,7 @@ Talles: Adultos (56-60 cm) y Kids (50-54 cm)."
     function isAgotado(d, model) {
       return !!model && !!d.agotados && d.agotados.split('|').includes(model);
     }
-    function variantCardHTML(t, i, opcion, texto) {
+    function variantCardHTML(t, i, opcion, texto, foto) {
       const d = t.dataset;
       const names = d.sizes.split('|');
       const starts = parseVariantStarts(d.variantStarts) || [];
@@ -2614,8 +2614,12 @@ Talles: Adultos (56-60 cm) y Kids (50-54 cm)."
       const cardOpen = soon
         ? `<div class="product-card coming-soon" aria-label="${escAttr(d.name)}: próximamente"`
         : `<div class="product-card${soldOut ? ' sold-out' : ''}" onclick="openModal(this)"`;
+      // foto: otra foto de portada para esta tarjeta (ej: en "Los favoritos")
+      const firstHTML = first && foto
+        ? first.outerHTML.replace(/src="[^"]*"/, `src="${foto.src}"`).replace(/alt="[^"]*"/, `alt="${escAttr(foto.alt || '')}"`)
+        : first && first.outerHTML;
       const media = first
-        ? `<div class="product-media-carousel">${first.outerHTML}</div>`
+        ? `<div class="product-media-carousel">${firstHTML}</div>`
         : `<div class="product-emoji-fallback">${d.emoji || ''}</div>`;
       const badge = !soldOut && badgeActivo(d) ? `<span class="product-badge">${d.badge}</span>` : '';
       return `
@@ -2634,7 +2638,8 @@ Talles: Adultos (56-60 cm) y Kids (50-54 cm)."
 
     // "Los favoritos": qué modelos mostrar y en qué orden
     const FAVORITOS = [
-      { id: 'gorro', modelo: 0 },
+      // foto: portada distinta a la de la tienda (la segunda foto del detalle del gorro Hojas)
+      { id: 'gorro', modelo: 0, foto: { src: '/gorro-casco-3.webp', alt: 'Gorro con el casco interno y la correa de neopreno' } },
       { id: 'pareos', modelo: 0 },
       { id: 'elasticos', modelo: 0 },
       { id: 'pinza', modelo: 0 },
@@ -2650,7 +2655,7 @@ Talles: Adultos (56-60 cm) y Kids (50-54 cm)."
           const libre = names.findIndex(n => !isAgotado(t.dataset, n));
           if (libre !== -1) modelo = libre;
         }
-        return variantCardHTML(t, modelo, f.opcion, f.texto);
+        return variantCardHTML(t, modelo, f.opcion, f.texto, modelo === f.modelo ? f.foto : null);
       }).join('');
     }
     buildFavoritos();
