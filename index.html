@@ -1857,6 +1857,20 @@
       .product-card.coming-soon::after { font-size: 13px; letter-spacing: 0.16em; }
     }
 
+    /* MODELOS AGOTADOS (data-agotados en el catálogo): foto apagada, cartel y botones deshabilitados */
+    .product-card.sold-out .product-img-wrap img { filter: grayscale(0.6); opacity: 0.6; }
+    .product-badge.sold-out-badge { background: var(--brown); color: var(--cream); }
+    .btn-want.is-disabled,
+    .btn-want.is-disabled:hover,
+    .detail-add-btn:disabled,
+    .detail-add-btn:disabled:hover {
+      background: rgba(0,0,0,0.12);
+      color: rgba(0,0,0,0.45);
+      cursor: not-allowed;
+    }
+    .size-btn.is-sold-out { text-decoration: line-through; opacity: 0.6; }
+    .size-btn.is-sold-out.active { opacity: 0.85; }
+
     /* BOTÓN FLOTANTE DE WHATSAPP (abajo a la derecha, en todas las páginas) */
     .wa-float {
       position: fixed;
@@ -2404,7 +2418,7 @@
         </div>
 
         <div class="product-card" onclick="openModal(this)" data-fav="1"
-          data-emoji="👒" data-id="gorro" data-singular="Gorro" data-name="Gorro surf" data-sub="Gorros"
+          data-emoji="👒" data-id="gorro" data-singular="Gorro" data-name="Gorro con casco" data-sub="Gorros"
           data-sizes="Hojas|Rombos" data-size-label="Modelo" data-variant-starts="0|7"
           data-variant-descs="Estampado de hojas tropicales en marrón, negro y blanco. Un diseño clásico que combina con todo y queda bien tanto en el agua como en la playa. Fácil de distinguir entre los gorros tradicionales: permite reconocer a quien lo tiene puesto entre la multitud de la playa en verano.|Estampado de rombos en verde oliva, rojo y celeste sobre fondo crema. Un diseño alegre y con personalidad para destacarte entre las olas. Fácil de distinguir entre los gorros tradicionales: permite reconocer a quien lo tiene puesto entre la multitud de la playa en verano."
           data-options="Con casco|Sin casco" data-option-label="Casco" data-talles="Adultos|Kids" data-talle-medidas="56-60 cm|50-54 cm" data-option-prices="$2.390|$1.890"
@@ -2434,7 +2448,7 @@
             <img src="/gorro-casco-4.webp" alt="Gorro surf con casco apoyado en la arena junto a una tabla" loading="lazy">
           </div>
           <div class="product-info">
-            <p class="product-name">Gorro surf</p>
+            <p class="product-name">Gorro con casco</p>
             <p class="product-sub">2 modelos · Con o sin casco</p>
             <div class="product-footer">
               <span class="product-price">$2490</span>
@@ -2447,6 +2461,7 @@
           data-desc="Pareo pollera con interior de toalla, perfecto para una tarde de paseo o para un día de playa."
           data-price="$1.490" data-badge="" data-badge-class=""
           data-sizes="Lanzarote|Tenerife|Palma|Flower" data-size-label="Modelo" data-variant-starts="0|3|8|13"
+          data-agotados="Lanzarote|Flower"
           data-variant-descs="Rayas verticales en marrón, mostaza y crema, con lazo y terminación de estampado floral azul. Un diseño con aire retro que combina con trajes de baño lisos.|Estampado vintage tropical con barcos, palmeras y la frase &quot;Make memories at sunset&quot;, con lazo marrón a lunares blancos. El más colorido de la colección.|Estampado de hojas y figuras geométricas en negro, marrón y crema, con lazo vichy blanco y negro. Un diseño sobrio y elegante para usar en la playa o de paseo.|Estampado floral en tonos bordó y rosa con hojas verdes, y lazo vichy rojo. Romántico y fresco, ideal para una tarde de sol.">
           <div class="product-img-wrap">
             <div class="product-media-carousel">
@@ -2547,6 +2562,11 @@
       return new Date() <= new Date(`${d.badgeHasta}T23:59:59-03:00`);   // hora de Uruguay
     }
     const escAttr = v => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+    // Modelos agotados: data-agotados="Lanzarote|Flower" en el catálogo (mismos nombres que data-sizes).
+    // Se siguen viendo (y sus links /producto/... siguen funcionando), pero no se pueden comprar.
+    function isAgotado(d, model) {
+      return !!model && !!d.agotados && d.agotados.split('|').includes(model);
+    }
     function variantCardHTML(t, i, opcion, texto) {
       const d = t.dataset;
       const names = d.sizes.split('|');
@@ -2557,19 +2577,21 @@
       let price = d.price;
       if (optionPrices && opcion != null) price = optionPrices[opcion];
       else if (optionPrices) price = optionPrices.slice().sort((a, b) => parsePrice(a) - parsePrice(b)).join(' / ');
-      const keep = ['sub', 'name', 'sizes', 'sizeLabel', 'options', 'optionLabel', 'optionPrices', 'variantDescs', 'price', 'emoji', 'talles', 'talleMedidas', 'badge', 'badgeHasta'];
+      const keep = ['sub', 'name', 'sizes', 'sizeLabel', 'options', 'optionLabel', 'optionPrices', 'variantDescs', 'price', 'emoji', 'talles', 'talleMedidas', 'badge', 'badgeHasta', 'agotados'];
       const attrs = keep.filter(k => d[k] != null)
         .map(k => `data-${k.replace(/[A-Z]/g, m => '-' + m.toLowerCase())}="${escAttr(d[k])}"`).join(' ');
       const optAttr = opcion != null ? ` data-selected-option="${opcion}"` : '';
       // Producto "Próximamente": tarjeta desenfocada, sin detalle ni botón de compra
       const soon = d.proximamente === 'true';
+      const soldOut = isAgotado(d, names[i]);
       const cardOpen = soon
         ? `<div class="product-card coming-soon" aria-label="${escAttr(d.name)}: próximamente"`
-        : `<div class="product-card" onclick="openModal(this)"`;
+        : `<div class="product-card${soldOut ? ' sold-out' : ''}" onclick="openModal(this)"`;
       const media = first
         ? `<div class="product-media-carousel">${first.outerHTML}</div>`
         : `<div class="product-emoji-fallback">${d.emoji || ''}</div>`;
-      const badge = badgeActivo(d) ? `<span class="product-badge">${d.badge}</span>` : '';
+      const badge = soldOut ? '<span class="product-badge sold-out-badge">Agotado</span>'
+        : badgeActivo(d) ? `<span class="product-badge">${d.badge}</span>` : '';
       return `
         ${cardOpen} data-variant-of="${d.id}" data-selected-variant="${i}"${optAttr} ${attrs}>
           <div class="product-img-wrap">${badge}${media}</div>
@@ -2594,8 +2616,16 @@
     function buildFavoritos() {
       const track = document.getElementById('carouselTrack');
       if (!track || track.querySelector('.product-card')) return;
-      track.innerHTML = FAVORITOS.filter(f => catalogo(f.id))
-        .map(f => variantCardHTML(catalogo(f.id), f.modelo, f.opcion, f.texto)).join('');
+      track.innerHTML = FAVORITOS.filter(f => catalogo(f.id)).map(f => {
+        const t = catalogo(f.id);
+        const names = t.dataset.sizes ? t.dataset.sizes.split('|') : [];
+        let modelo = f.modelo;
+        if (isAgotado(t.dataset, names[modelo])) {
+          const libre = names.findIndex(n => !isAgotado(t.dataset, n));
+          if (libre !== -1) modelo = libre;
+        }
+        return variantCardHTML(t, modelo, f.opcion, f.texto);
+      }).join('');
     }
     buildFavoritos();
 
@@ -2673,6 +2703,16 @@
         if (card.querySelector('.btn-want') || card.classList.contains('coming-soon')) return;
         const info = card.querySelector('.product-info');
         if (!info) return;
+        const soldOutBtn = `<button class="btn-want is-disabled" disabled aria-disabled="true" onclick="event.stopPropagation()"><span>Agotado</span></button>`;
+        if (card.classList.contains('sold-out')) {
+          info.insertAdjacentHTML('beforeend', card.closest('#carouselTrack')
+            ? `<div class="card-actions">
+                <button class="btn-details" onclick="event.stopPropagation(); openModal(this.closest('.product-card'))">Ver detalles</button>
+                ${soldOutBtn}
+              </div>`
+            : soldOutBtn);
+          return;
+        }
         // En el inicio (favoritos): "Ver detalles del producto" + "Agregar al carrito"
         if (card.closest('#carouselTrack')) {
           info.insertAdjacentHTML('beforeend', `
@@ -2706,6 +2746,7 @@
     }
     function addCardToCart(e, btn) {
       e.stopPropagation();
+      if (btn.closest('.product-card').classList.contains('sold-out')) return;
       const it = cardItem(btn.closest('.product-card').dataset);
       addToCart(it.name, it.sub, it.pricePrefix, it.unitPrice, it.qty, it.size, it.contentId);
       document.getElementById('cartPopupOverlay').classList.add('open');
@@ -2713,6 +2754,7 @@
 
     function wantProduct(e, btn) {
       e.stopPropagation();
+      if (btn.closest('.product-card').classList.contains('sold-out')) { e.preventDefault(); return; }
       const item = cardItem(btn.closest('.product-card').dataset);
       btn.href = orderWhatsAppUrl([item]);
       trackCheckout([item]);
@@ -3030,9 +3072,26 @@
       const idx = btns.indexOf(btn);
       setDetailVariantDesc(idx);
       updateDetailTitle();
+      updateDetailStock();
       setProductUrl();
       trackViewContent();
       if (currentVariantStarts) renderDetailMedia(idx);
+    }
+
+    // Modelo agotado en el detalle: botón de carrito deshabilitado y sin cantidad
+    let currentDetailData = null;
+    let currentCanBuy = false;
+    function detailSoldOut() {
+      const active = document.querySelector('#detailSizeBtns .size-btn.active');
+      return !!currentDetailData && !!active && isAgotado(currentDetailData, active.textContent.trim());
+    }
+    function updateDetailStock() {
+      const sold = detailSoldOut();
+      const addBtn = document.getElementById('detailAddBtn');
+      addBtn.disabled = sold;
+      addBtn.textContent = sold ? 'Agotado' : 'Agregar al carrito';
+      addBtn.style.display = currentCanBuy || sold ? 'block' : 'none';
+      document.getElementById('detailQuantity').style.display = currentCanBuy && !sold ? '' : 'none';
     }
 
     // Título del detalle: nombre del producto y, si tiene modelos, " - Modelo"
@@ -3177,9 +3236,10 @@
       if (d.sizes) {
         const sizes = d.sizes.split('|');
         const selected = Math.min(Number(d.selectedVariant || 0), sizes.length - 1);
-        sizeBtns.innerHTML = sizes.map((s, i) =>
-          `<button class="size-btn${i===selected?' active':''}" onclick="selectSize(this)">${s}</button>`
-        ).join('');
+        sizeBtns.innerHTML = sizes.map((s, i) => {
+          const sold = isAgotado(d, s);
+          return `<button class="size-btn${i===selected?' active':''}${sold?' is-sold-out':''}"${sold?' title="Agotado"':''} onclick="selectSize(this)">${s}</button>`;
+        }).join('');
         sizeSelector.style.display = 'block';
         currentSizeLabel = d.sizeLabel || 'Talle';
         document.querySelector('#detailSizeSelector .detail-size-label').textContent = currentSizeLabel;
@@ -3237,8 +3297,9 @@
       setDetailPrice(currentOptionPrices && currentOptionPrices[selectedOptionIdx] ? currentOptionPrices[selectedOptionIdx] : d.price);
       // Sin precio fijo: no se agrega al carrito, se consulta/encarga por WhatsApp
       const canBuy = currentUnitPrice > 0;
-      document.getElementById('detailAddBtn').style.display = canBuy ? 'block' : 'none';
-      document.getElementById('detailQuantity').style.display = canBuy ? '' : 'none';
+      currentDetailData = d;
+      currentCanBuy = canBuy;
+      updateDetailStock();
       const waBtn = document.getElementById('detailWaBtn');
       waBtn.classList.toggle('primary', !canBuy);
       waBtn.innerHTML = WA_ICON + `<span>${canBuy ? 'Consultar por WhatsApp' : 'Consultar o encargar por WhatsApp'}</span>`;
@@ -3585,6 +3646,7 @@
     }
 
     function handleDetailAdd() {
+      if (detailSoldOut()) return;
       const sel = getDetailSelection();
       const sub = sel.sub;
       let size = sel.size;

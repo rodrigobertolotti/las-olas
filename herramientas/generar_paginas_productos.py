@@ -234,7 +234,7 @@ def generar_catalogo_meta(productos):
                 'id': slug,
                 'title': f"{p['name']} - {modelo}" if modelo else p['name'],
                 'description': ' '.join((x.strip() if x.strip().endswith('.') else x.strip() + '.') for x in partes if x.strip())[:5000],
-                'availability': 'in stock',
+                'availability': 'out of stock' if modelo in p.get('agotados', '').split('|') else 'in stock',
                 'condition': 'new',
                 'price': f'{precio} UYU',
                 'link': f'{SITIO}/producto/{slug}',
