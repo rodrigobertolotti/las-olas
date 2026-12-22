@@ -49,7 +49,7 @@ def leer_catalogo():
     productos = []
     for parte in bloque.split('<div class="product-card"')[1:]:
         cabecera = parte[:parte.index('>')]
-        datos = {k: html.unescape(v) for k, v in re.findall(r'data-([a-z-]+)="([^"]*)"', cabecera)}
+        datos = {k: ' '.join(html.unescape(v).split()) for k, v in re.findall(r'data-([a-z-]+)="([^"]*)"', cabecera)}
         if 'id' not in datos:
             continue
         datos['fotos'] = re.findall(r'class="product-media-slide" src="/?([^"]+)"', parte)
