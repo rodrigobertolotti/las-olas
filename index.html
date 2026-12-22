@@ -1859,7 +1859,28 @@
 
     /* MODELOS AGOTADOS (data-agotados en el catálogo): foto apagada, cartel y botones deshabilitados */
     .product-card.sold-out .product-img-wrap img { filter: grayscale(0.6); opacity: 0.6; }
-    .product-badge.sold-out-badge { background: var(--brown); color: var(--cream); }
+    /* Cartel diagonal amarillo "Agotado" sobre la foto (tarjetas y detalle) */
+    .product-card.sold-out .product-img-wrap::before,
+    .detail-media.sold-out::before {
+      content: 'Agotado';
+      position: absolute;
+      top: 50%;
+      left: -25%;
+      width: 150%;
+      transform: translateY(-50%) rotate(-24deg);
+      background: var(--yellow);
+      color: #000;
+      text-align: center;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.25em;
+      font-size: clamp(14px, 2.2vw, 22px);
+      padding: 0.6em 0;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.18);
+      z-index: 3;
+      pointer-events: none;
+    }
+    .detail-media.sold-out::before { font-size: clamp(20px, 3vw, 34px); }
     .btn-want.is-disabled,
     .btn-want.is-disabled:hover,
     .detail-add-btn:disabled,
@@ -2590,8 +2611,7 @@
       const media = first
         ? `<div class="product-media-carousel">${first.outerHTML}</div>`
         : `<div class="product-emoji-fallback">${d.emoji || ''}</div>`;
-      const badge = soldOut ? '<span class="product-badge sold-out-badge">Agotado</span>'
-        : badgeActivo(d) ? `<span class="product-badge">${d.badge}</span>` : '';
+      const badge = !soldOut && badgeActivo(d) ? `<span class="product-badge">${d.badge}</span>` : '';
       return `
         ${cardOpen} data-variant-of="${d.id}" data-selected-variant="${i}"${optAttr} ${attrs}>
           <div class="product-img-wrap">${badge}${media}</div>
@@ -3092,6 +3112,7 @@
       addBtn.textContent = sold ? 'Agotado' : 'Agregar al carrito';
       addBtn.style.display = currentCanBuy || sold ? 'block' : 'none';
       document.getElementById('detailQuantity').style.display = currentCanBuy && !sold ? '' : 'none';
+      document.getElementById('detailMedia').classList.toggle('sold-out', sold);
     }
 
     // Título del detalle: nombre del producto y, si tiene modelos, " - Modelo"
