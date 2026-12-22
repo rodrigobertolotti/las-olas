@@ -2443,7 +2443,7 @@
           data-emoji="👒" data-id="gorro" data-singular="Gorro" data-name="Gorro con casco" data-sub="Gorros"
           data-sizes="Hojas|Rombos" data-size-label="Modelo" data-variant-starts="0|7"
           data-variant-descs="Estampado de hojas tropicales en marrón, negro y blanco. Un diseño clásico que combina con todo y queda bien tanto en el agua como en la playa. Fácil de distinguir entre los gorros tradicionales: permite reconocer a quien lo tiene puesto entre la multitud de la playa en verano.|Estampado de rombos en verde oliva, rojo y celeste sobre fondo crema. Un diseño alegre y con personalidad para destacarte entre las olas. Fácil de distinguir entre los gorros tradicionales: permite reconocer a quien lo tiene puesto entre la multitud de la playa en verano."
-          data-options="Con casco|Sin casco" data-option-label="Casco" data-talles="Adultos|Kids" data-talle-medidas="56-60 cm|50-54 cm" data-option-prices="$2.390|$1.890"
+          data-media-reverse="0" data-options="Con casco|Sin casco" data-option-label="Casco" data-talles="Adultos|Kids" data-talle-medidas="56-60 cm|50-54 cm" data-option-prices="$2.390|$1.890"
           data-desc="Nuestros gorros no son un gorro para el agua más, tienen un casco que no se ve y te ayudan a protegerte de los golpes!
 Nuestros gorros son los únicos que llevan un casco interno, ideal para practicar deportes acuáticos o bañarte en la orilla en playas muy concurridas.
 El casco se puede poner y sacar, se engancha internamente con un velcro. Podés usarlo con casco mientras estás en el agua, y sacarlo luego.
@@ -3134,6 +3134,7 @@ Talles: Adultos (56-60 cm) y Kids (50-54 cm)."
     let currentDetailSlides = [];
     let currentOptionMedia = {};   // { índice de opción: { model, imgs } }, ej: fotos del casco
     let currentDetailEmoji = '';
+    let currentMediaReverse = [];
     let currentDetailName = '';
     function renderDetailMedia(variantIdx) {
       const container = document.getElementById('detailMedia');
@@ -3152,6 +3153,9 @@ Talles: Adultos (56-60 cm) y Kids (50-54 cm)."
       const optIdx = optBtns.findIndex(b => b.classList.contains('active'));
       const extra = optIdx >= 0 ? currentOptionMedia[optIdx] : null;
       if (extra && (extra.model == null || extra.model === variantIdx)) slides = slides.concat(extra.imgs);
+      // data-media-reverse="0|...": modelos cuyas fotos del detalle se muestran en orden inverso
+      // (gorro Hojas: primero las fotos del producto y el casco, después las fotos con personas)
+      if (currentMediaReverse.includes(variantIdx)) slides = slides.slice().reverse();
       if (!slides.length) {
         container.innerHTML = `<div class="detail-emoji-fallback">${currentDetailEmoji}</div>`;
         return;
@@ -3343,6 +3347,7 @@ Talles: Adultos (56-60 cm) y Kids (50-54 cm)."
         };
       });
       currentDetailEmoji = d.emoji || '';
+      currentMediaReverse = d.mediaReverse ? d.mediaReverse.split('|').map(Number) : [];
       currentDetailName = d.name;
       const selIdx = Array.from(sizeBtns.querySelectorAll('.size-btn')).findIndex(b => b.classList.contains('active'));
       renderDetailMedia(selIdx < 0 ? 0 : selIdx);
