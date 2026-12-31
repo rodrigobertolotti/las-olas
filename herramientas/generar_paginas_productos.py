@@ -165,7 +165,7 @@ def generar_retirados():
         os.makedirs(carpeta)
         with open(os.path.join(carpeta, 'index.html'), 'w', encoding='utf-8') as f:
             f.write(pagina(f'/producto/{slug}', f'/?categoria={seccion}', titulo,
-                           'Pareo pollera con interior de toalla, perfecto para una tarde de paseo o para un día de playa.',
+                           'Prenda 100% artesanal diseñada y creada en Uruguay. Exterior en lino e interior en toalla. Perfecto para una tarde de paseo o un día de playa.',
                            imagen=f'{SITIO}/{seccion}/og.jpg'))
         hechas.append(f'/producto/{slug}  (retirado -> /{seccion})')
     return hechas
