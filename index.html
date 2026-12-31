@@ -2486,15 +2486,12 @@ Talles: Adultos (56-60 cm) y Kids (50-54 cm)."
         <div class="product-card" onclick="openModal(this)" data-fav="5"
           data-emoji="🌺" data-id="pareos" data-singular="Pareo" data-name="Pareo pollera con toalla" data-sub="Pareos"
           data-desc="Pareo pollera con interior de toalla, perfecto para una tarde de paseo o para un día de playa."
-          data-price="$1.490" data-badge="" data-badge-class=""
-          data-sizes="Lanzarote|Tenerife|Palma|Flower" data-size-label="Modelo" data-variant-starts="0|3|8|13"
-          data-agotados="Lanzarote|Flower"
-          data-variant-descs="Rayas verticales en marrón, mostaza y crema, con lazo y terminación de estampado floral azul. Un diseño con aire retro que combina con trajes de baño lisos.|Estampado vintage tropical con barcos, palmeras y la frase &quot;Make memories at sunset&quot;, con lazo marrón a lunares blancos. El más colorido de la colección.|Estampado de hojas y figuras geométricas en negro, marrón y crema, con lazo vichy blanco y negro. Un diseño sobrio y elegante para usar en la playa o de paseo.|Estampado floral en tonos bordó y rosa con hojas verdes, y lazo vichy rojo. Romántico y fresco, ideal para una tarde de sol.">
+          data-price="$1.690" data-badge="" data-badge-class=""
+          data-sizes="Tenerife|Palma|Bahia|Grumari" data-size-label="Modelo" data-variant-starts="0|5|10|12"
+          data-ultimas="Tenerife|Palma"
+          data-variant-descs="Estampado vintage tropical con barcos, palmeras y la frase &quot;Make memories at sunset&quot;, con lazo marrón a lunares blancos. El más colorido de la colección.|Estampado de hojas y figuras geométricas en negro, marrón y crema, con lazo vichy blanco y negro. Un diseño sobrio y elegante para usar en la playa o de paseo.|Estampado geométrico en rojo y blanco, con lazo y terminación turquesa con flores. Un diseño gráfico y alegre que se destaca en la playa.|Estampado tropical de hojas verdes y violetas con flores naranjas sobre fondo crema, con lazo bordó. Fresco y lleno de color.">
           <div class="product-img-wrap">
             <div class="product-media-carousel">
-              <img class="product-media-slide" src="/pareo-rayas.webp" alt="Pareo Lanzarote a rayas marrones y mostaza atado a la cintura">
-              <img class="product-media-slide" src="/pareo-rayas-2.webp" alt="Detalle del lazo del pareo Lanzarote con borde floral azul">
-              <img class="product-media-slide" src="/pareo-tenerife-5.webp" alt="Interior de toalla del pareo">
               <img class="product-media-slide" src="/pareo-tenerife-2.webp" alt="Pareo Tenerife de perfil con canasto en la playa">
               <img class="product-media-slide" src="/pareo-tenerife-1.webp" alt="Pareo Tenerife con estampado tropical y lazo a lunares">
               <img class="product-media-slide" src="/pareo-tenerife-3.webp" alt="Pareo Tenerife usado con camisa amarilla">
@@ -2505,10 +2502,9 @@ Talles: Adultos (56-60 cm) y Kids (50-54 cm)."
               <img class="product-media-slide" src="/pareo-palma-3.webp" alt="Pareo Palma con camisa blanca y canasto">
               <img class="product-media-slide" src="/pareo-palma-4.webp" alt="Pareo Palma, look completo frente a una puerta azul">
               <img class="product-media-slide" src="/pareo-tenerife-5.webp" alt="Interior de toalla del pareo">
-              <img class="product-media-slide" src="/pareo-flower-1.webp" alt="Pareo Flower en una reposera de playa">
-              <img class="product-media-slide" src="/pareo-flower-2.webp" alt="Pareo Flower, look completo sobre las rocas">
-              <img class="product-media-slide" src="/pareo-flower-3.webp" alt="Pareo Flower, detalle del lazo vichy rojo">
-              <img class="product-media-slide" src="/pareo-flower-4.webp" alt="Pareo Flower de frente con estampado floral">
+              <img class="product-media-slide" src="/pareo-bahia-1.webp" alt="Pareo Bahia con estampado geométrico rojo y blanco y lazo turquesa">
+              <img class="product-media-slide" src="/pareo-tenerife-5.webp" alt="Interior de toalla del pareo">
+              <img class="product-media-slide" src="/pareo-grumari-1.webp" alt="Pareo Grumari con estampado tropical de hojas y lazo bordó">
               <img class="product-media-slide" src="/pareo-tenerife-5.webp" alt="Interior de toalla del pareo">
             </div>
           </div>
@@ -2516,7 +2512,7 @@ Talles: Adultos (56-60 cm) y Kids (50-54 cm)."
             <p class="product-name">Pareos Toalla</p>
             <p class="product-sub">4 modelos</p>
             <div class="product-footer">
-              <span class="product-price">Consultar</span>
+              <span class="product-price">$1.690</span>
             </div>
           </div>
         </div>
@@ -2589,10 +2585,15 @@ Talles: Adultos (56-60 cm) y Kids (50-54 cm)."
       return new Date() <= new Date(`${d.badgeHasta}T23:59:59-03:00`);   // hora de Uruguay
     }
     const escAttr = v => String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
-    // Modelos agotados: data-agotados="Lanzarote|Flower" en el catálogo (mismos nombres que data-sizes).
+    // Modelos agotados: data-agotados="Modelo1|Modelo2" en el catálogo (mismos nombres que data-sizes).
     // Se siguen viendo (y sus links /producto/... siguen funcionando), pero no se pueden comprar.
     function isAgotado(d, model) {
       return !!model && !!d.agotados && d.agotados.split('|').includes(model);
+    }
+    // Modelos con una sola unidad: data-ultimas="Tenerife|Palma" muestra el cartel "Última unidad disponible"
+    const ULTIMA_TEXTO = 'Última unidad disponible';
+    function isUltima(d, model) {
+      return !!model && !!d.ultimas && d.ultimas.split('|').includes(model);
     }
     function variantCardHTML(t, i, opcion, texto, foto) {
       const d = t.dataset;
@@ -2604,7 +2605,7 @@ Talles: Adultos (56-60 cm) y Kids (50-54 cm)."
       let price = d.price;
       if (optionPrices && opcion != null) price = optionPrices[opcion];
       else if (optionPrices) price = optionPrices.slice().sort((a, b) => parsePrice(a) - parsePrice(b)).join(' / ');
-      const keep = ['sub', 'name', 'sizes', 'sizeLabel', 'options', 'optionLabel', 'optionPrices', 'variantDescs', 'price', 'emoji', 'talles', 'talleMedidas', 'badge', 'badgeHasta', 'agotados'];
+      const keep = ['sub', 'name', 'sizes', 'sizeLabel', 'options', 'optionLabel', 'optionPrices', 'variantDescs', 'price', 'emoji', 'talles', 'talleMedidas', 'badge', 'badgeHasta', 'agotados', 'ultimas'];
       const attrs = keep.filter(k => d[k] != null)
         .map(k => `data-${k.replace(/[A-Z]/g, m => '-' + m.toLowerCase())}="${escAttr(d[k])}"`).join(' ');
       const optAttr = opcion != null ? ` data-selected-option="${opcion}"` : '';
@@ -2621,7 +2622,9 @@ Talles: Adultos (56-60 cm) y Kids (50-54 cm)."
       const media = first
         ? `<div class="product-media-carousel">${firstHTML}</div>`
         : `<div class="product-emoji-fallback">${d.emoji || ''}</div>`;
-      const badge = !soldOut && badgeActivo(d) ? `<span class="product-badge">${d.badge}</span>` : '';
+      const badge = soldOut ? ''
+        : isUltima(d, names[i]) ? `<span class="product-badge">${ULTIMA_TEXTO}</span>`
+        : badgeActivo(d) ? `<span class="product-badge">${d.badge}</span>` : '';
       return `
         ${cardOpen} data-variant-of="${d.id}" data-selected-variant="${i}"${optAttr} ${attrs}>
           <div class="product-img-wrap">${badge}${media}</div>
@@ -3124,6 +3127,13 @@ Talles: Adultos (56-60 cm) y Kids (50-54 cm)."
       addBtn.style.display = currentCanBuy || sold ? 'block' : 'none';
       document.getElementById('detailQuantity').style.display = currentCanBuy && !sold ? '' : 'none';
       document.getElementById('detailMedia').classList.toggle('sold-out', sold);
+      // Cartel junto al precio: "Última unidad disponible" para esos modelos, si no el cartel del producto
+      const active = document.querySelector('#detailSizeBtns .size-btn.active');
+      const ultima = !sold && !!currentDetailData && !!active && isUltima(currentDetailData, active.textContent.trim());
+      const detailBadge = document.getElementById('detailBadge');
+      const texto = ultima ? ULTIMA_TEXTO : (currentDetailData && badgeActivo(currentDetailData) ? currentDetailData.badge : '');
+      detailBadge.textContent = texto;
+      detailBadge.hidden = !texto;
     }
 
     // Título del detalle: nombre del producto y, si tiene modelos, " - Modelo"

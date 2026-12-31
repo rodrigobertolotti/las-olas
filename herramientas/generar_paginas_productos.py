@@ -140,11 +140,35 @@ def main():
             with open(os.path.join(carpeta, 'index.html'), 'w', encoding='utf-8') as f:
                 f.write(pagina(f'/producto/{slug}', f'/?producto={slug}', titulo, descripcion))
             generadas.append(f'/producto/{slug}  ({p["fotos"][foto_idx]})')
+    generadas += generar_retirados()
     generadas += generar_secciones(productos)
     generadas.append(generar_catalogo_meta(productos))
     print(f'{len(generadas)} páginas generadas:')
     for g in generadas:
         print('  ' + g)
+
+
+# Modelos que ya no se venden: su link /producto/<slug> sigue funcionando (por anuncios o links compartidos)
+# y lleva a la sección de la tienda que se indica.
+RETIRADOS = {
+    'pareo-lanzarote': ('pareos', 'Pareos pollera con toalla | Cala Mar'),
+    'pareo-flower': ('pareos', 'Pareos pollera con toalla | Cala Mar'),
+}
+
+
+def generar_retirados():
+    hechas = []
+    for slug, (seccion, titulo) in RETIRADOS.items():
+        carpeta = os.path.join(CARPETA, slug)
+        if os.path.exists(carpeta):
+            continue   # si el modelo vuelve al catálogo, gana su página normal
+        os.makedirs(carpeta)
+        with open(os.path.join(carpeta, 'index.html'), 'w', encoding='utf-8') as f:
+            f.write(pagina(f'/producto/{slug}', f'/?categoria={seccion}', titulo,
+                           'Pareo pollera con interior de toalla, perfecto para una tarde de paseo o para un día de playa.',
+                           imagen=f'{SITIO}/{seccion}/og.jpg'))
+        hechas.append(f'/producto/{slug}  (retirado -> /{seccion})')
+    return hechas
 
 
 # Secciones de la tienda: ruta -> (productos que muestra, título, texto, producto cuya foto se usa)
